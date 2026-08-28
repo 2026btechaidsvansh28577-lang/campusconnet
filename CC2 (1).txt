@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CampusConnect — MNV.io Chatbot</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Outfit:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { cinzel: ['Cinzel', 'serif'], outfit: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        crimson: { 50: '#fef2f2', 100: '#fde6e6', 200: '#f5c2c8', 300: '#e8919a', 400: '#d4566a',
+                            500: '#c41e3a', 600: '#a91832', 700: '#8e122a', 800: '#740e22', 900: '#5a0a1a',
+                            950: '#2d0510' },
+                        gold: { 50: '#fdf8ed', 100: '#faefd0', 200: '#f4dba1', 300: '#edc36d', 400: '#d4a853',
+                            500: '#c49330', 600: '#a87825', 700: '#8a5f1e', 800: '#6e4c1a', 900: '#5a3e17',
+                            950: '#31200a' },
+                        manor: { bg: '#0a0608', bg2: '#1a0f14', card: '#1e1218', card2: '#2a1a22', border: '#3d2030',
+                            fg: '#f0e6ea', muted: '#a08890', hover: '#352230' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg: #0a0608;
+            --bg2: #1a0f14;
+            --card: #1e1218;
+            --card2: #2a1a22;
+            --border: #3d2030;
+            --fg: #f0e6ea;
+            --muted: #a08890;
+            --accent: #c41e3a;
+            --accent-h: #e6243f;
+            --gold: #d4a853;
+            --success: #2d8a4e;
+            --warn: #d4a853;
+            --danger: #c41e3a;
+        }
+        [data-theme="light"] {
+            --bg: #faf5f0;
+            --bg2: #f0e8e0;
+            --card: #ffffff;
+            --card2: #f5ede5;
+            --border: #d4b8c0;
+            --fg: #2d0a15;
+            --muted: #7a5a62;
+            --accent: #c41e3a;
+            --accent-h: #a91832;
+            --gold: #a87825;
+            --success: #1e6b3a;
+            --warn: #8a5f1e;
+            --danger: #c41e3a;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            overflow-x: hidden;
+            transition: background .4s, color .4s;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+        .font-outfit {
+            font-family: 'Outfit', sans-serif;
+        }
+        .bg-manor {
+            background: var(--bg);
+        }
+        .bg-manor2 {
+            background: var(--bg2);
+        }
+        .bg-card {
+            background: var(--card);
+        }
+        .bg-card2 {
+            background: var(--card2);
+        }
+        .text-fg {
+            color: var(--fg);
+        }
+        .text-muted {
+            color: var(--muted);
+        }
+        .text-accent {
+            color: var(--accent);
+        }
+        .text-gold {
+            color: var(--gold);
+        }
+        .border-manor {
+            border-color: var(--border);
+        }
+        .accent-glow {
+            box-shadow: 0 0 30px rgba(196, 30, 58, .25), 0 0 60px rgba(196, 30, 58, .1);
+        }
+        .gold-glow {
+            box-shadow: 0 0 20px rgba(212, 168, 83, .2);
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            padding: .625rem 1.5rem;
+            border-radius: .5rem;
+            font-weight: 600;
+            transition: all .2s;
+            border: none;
+            cursor: pointer;
+            font-family: 'Outfit';
+            font-size: .9rem;
+        }
+        .btn-primary:hover {
+            background: var(--accent-h);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(196, 30, 58, .35);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: var(--fg);
+            padding: .625rem 1.5rem;
+            border-radius: .5rem;
+            font-weight: 500;
+            transition: all .2s;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-family: 'Outfit';
+            font-size: .9rem;
+        }
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(196, 30, 58, .06);
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), #c49330);
+            color: #1a0f14;
+            padding: .625rem 1.5rem;
+            border-radius: .5rem;
+            font-weight: 700;
+            transition: all .2s;
+            border: none;
+            cursor: pointer;
+            font-family: 'Outfit';
+            font-size: .9rem;
+        }
+        .btn-gold:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(212, 168, 83, .35);
+        }
+        .btn-ghost {
+            background: transparent;
+            color: var(--muted);
+            padding: .5rem;
+            border-radius: .375rem;
+            transition: all .15s;
+            border: none;
+            cursor: pointer;
+            font-family: 'Outfit';
+        }
+        .btn-ghost:hover {
+            color: var(--fg);
+            background: rgba(255, 255, 255, .05);
+        }
+        .input-field {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            color: var(--fg);
+            padding: .625rem 1rem;
+            border-radius: .5rem;
+            font-family: 'Outfit';
+            font-size: .9rem;
+            transition: border-color .2s;
+            width: 100%;
+            outline: none;
+        }
+        .input-field:focus {
+            border-color: var(--accent);
+        }
+        .input-field::placeholder {
+            color: var(--muted);
+        }
+        select.input-field {
+            appearance: none;
+            cursor: pointer;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: .75rem;
+            transition: all .25s;
+        }
+        .card:hover {
+            border-color: rgba(196, 30, 58, .4);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .3);
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: .2rem .6rem;
+            border-radius: 9999px;
+            font-size: .7rem;
+            font-weight: 600;
+        }
+        .badge-crimson {
+            background: rgba(196, 30, 58, .15);
+            color: #e8919a;
+        }
+        .badge-gold {
+            background: rgba(212, 168, 83, .15);
+            color: var(--gold);
+        }
+        .badge-green {
+            background: rgba(45, 138, 78, .15);
+            color: #5ec48a;
+        }
+        .badge-muted {
+            background: rgba(160, 136, 144, .12);
+            color: var(--muted);
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .65rem 1rem;
+            border-radius: .5rem;
+            color: var(--muted);
+            transition: all .15s;
+            cursor: pointer;
+            font-size: .9rem;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .sidebar-link:hover {
+            color: var(--fg);
+            background: rgba(255, 255, 255, .04);
+        }
+        .sidebar-link.active {
+            color: var(--accent);
+            background: rgba(196, 30, 58, .1);
+        }
+        .sidebar-link i {
+            width: 20px;
+            text-align: center;
+            font-size: .95rem;
+        }
+        .toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+        }
+        .toast {
+            padding: .75rem 1.25rem;
+            border-radius: .5rem;
+            font-size: .85rem;
+            font-weight: 500;
+            animation: slideInRight .3s ease;
+            min-width: 280px;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+        .toast-success {
+            background: #1a3326;
+            border: 1px solid #2d8a4e;
+            color: #5ec48a;
+        }
+        .toast-error {
+            background: #331a1e;
+            border: 1px solid #c41e3a;
+            color: #e8919a;
+        }
+        .toast-info {
+            background: #1a1e33;
+            border: 1px solid #3d5ac4;
+            color: #8aa5e8;
+        }
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1
+            }
+        }
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0
+            }
+        }
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn .2s;
+        }
+        .modal-content {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            max-width: 560px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: scaleIn .25s;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0
+            }
+            to {
+                opacity: 1
+            }
+        }
+        @keyframes scaleIn {
+            from {
+                transform: scale(.92);
+                opacity: 0
+            }
+            to {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+        .hero-bg {
+            background: radial-gradient(ellipse at 20% 50%, rgba(196, 30, 58, .12) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(212, 168, 83, .08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(196, 30, 58, .06) 0%, transparent 50%);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c41e3a' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: .5;
+        }
+        .float-particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0
+            }
+            10% {
+                opacity: 1
+            }
+            90% {
+                opacity: 1
+            }
+            100% {
+                transform: translateY(-100vh) scale(.5);
+                opacity: 0
+            }
+        }
+        .stat-number {
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--gold), #edc36d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .progress-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: var(--bg2);
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width .6s ease;
+        }
+        .tab-btn {
+            padding: .5rem 1rem;
+            border-radius: .5rem;
+            font-size: .85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .15s;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-family: 'Outfit';
+        }
+        .tab-btn.active {
+            background: rgba(196, 30, 58, .15);
+            color: var(--accent);
+        }
+        .tab-btn:hover:not(.active) {
+            color: var(--fg);
+        }
+        .avatar {
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border);
+        }
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+        }
+        .avatar-md {
+            width: 40px;
+            height: 40px;
+        }
+        .avatar-lg {
+            width: 56px;
+            height: 56px;
+        }
+        .avatar-xl {
+            width: 80px;
+            height: 80px;
+        }
+        .online-dot {
+            width: 10px;
+            height: 10px;
+            background: #2d8a4e;
+            border-radius: 50%;
+            border: 2px solid var(--card);
+            position: absolute;
+            bottom: 0;
+            right: 0;
+        }
+        .search-global {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: .75rem;
+            padding: .5rem 1rem .5rem 2.5rem;
+            color: var(--fg);
+            font-family: 'Outfit';
+            font-size: .85rem;
+            outline: none;
+            width: 100%;
+            transition: border-color .2s;
+        }
+        .search-global:focus {
+            border-color: var(--accent);
+        }
+        .vote-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: .25rem .5rem;
+            border-radius: .25rem;
+            transition: all .15s;
+            color: var(--muted);
+            font-size: .85rem;
+        }
+        .vote-btn:hover {
+            color: var(--accent);
+            background: rgba(196, 30, 58, .1);
+        }
+        .vote-btn.voted {
+            color: var(--accent);
+        }
+        .chatbot-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 999;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #8e122a);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(196, 30, 58, .4);
+            transition: all .3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .chatbot-toggle:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 40px rgba(196, 30, 58, .55);
+        }
+        .chatbot-toggle .pulse {
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid rgba(196, 30, 58, .3);
+            animation: pulse-ring 2s ease-out infinite;
+        }
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(1);
+                opacity: 1
+            }
+            100% {
+                transform: scale(1.4);
+                opacity: 0
+            }
+        }
+        .chatbot-window {
+            position: fixed;
+            bottom: 6rem;
+            right: 2rem;
+            z-index: 998;
+            width: 380px;
+            max-width: 90vw;
+            height: 500px;
+            max-height: 70vh;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+            display: none;
+            flex-direction: column;
+            animation: scaleIn .25s;
+            overflow: hidden;
+        }
+        .chatbot-window.open {
+            display: flex;
+        }
+        .chatbot-window .header {
+            padding: 1rem 1.25rem;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .chatbot-window .header .brand {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+        .chatbot-window .header .brand .logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent), #8e122a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: .8rem;
+        }
+        .chatbot-window .header .brand span {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            color: var(--fg);
+        }
+        .chatbot-window .header .brand small {
+            color: var(--gold);
+            font-size: .65rem;
+            font-weight: 600;
+            margin-left: .2rem;
+        }
+        .chatbot-window .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: .75rem;
+        }
+        .chatbot-window .messages .msg {
+            max-width: 80%;
+            padding: .6rem 1rem;
+            border-radius: 1rem;
+            font-size: .85rem;
+            line-height: 1.5;
+            animation: fadeIn .2s;
+            word-wrap: break-word;
+        }
+        .chatbot-window .messages .msg.bot {
+            background: var(--bg2);
+            color: var(--fg);
+            align-self: flex-start;
+            border-bottom-left-radius: .25rem;
+        }
+        .chatbot-window .messages .msg.user {
+            background: var(--accent);
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: .25rem;
+        }
+        .chatbot-window .messages .msg .time {
+            font-size: .6rem;
+            opacity: .5;
+            margin-top: .3rem;
+            display: block;
+        }
+        .chatbot-window .input-area {
+            padding: .75rem 1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: .5rem;
+            flex-shrink: 0;
+            background: var(--bg2);
+        }
+        .chatbot-window .input-area input {
+            flex: 1;
+            padding: .5rem .75rem;
+            border-radius: .5rem;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--fg);
+            font-family: 'Outfit';
+            font-size: .85rem;
+            outline: none;
+        }
+        .chatbot-window .input-area input:focus {
+            border-color: var(--accent);
+        }
+        .chatbot-window .input-area button {
+            padding: .5rem 1rem;
+            border: none;
+            border-radius: .5rem;
+            background: var(--accent);
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all .2s;
+        }
+        .chatbot-window .input-area button:hover {
+            background: var(--accent-h);
+        }
+        .chatbot-window .typing {
+            font-size: .8rem;
+            color: var(--muted);
+            padding: .2rem .5rem;
+            align-self: flex-start;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1
+            }
+            50% {
+                opacity: .3
+            }
+        }
+        @media(max-width:768px) {
+            .sidebar-desktop {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+            }
+            .mobile-nav {
+                display: flex !important;
+            }
+            .chatbot-window {
+                width: 92vw;
+                right: 4vw;
+                bottom: 5.5rem;
+                height: 60vh;
+            }
+        }
+        @media(min-width:769px) {
+            .mobile-nav {
+                display: none !important;
+            }
+        }
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation-duration: 0s !important;
+                transition-duration: 0s !important;
+            }
+        }
+        .line-clamp-1 {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .chatbot-window .messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chatbot-window .messages::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- APP ROOT -->
+    <div id="app"></div>
+    <div class="toast-container" id="toastContainer"></div>
+    <div id="modalRoot"></div>
+
+    <!-- CHATBOT TOGGLE -->
+    <button class="chatbot-toggle" id="chatbotToggle" onclick="toggleChatbot()" title="MNV.io Chatbot">
+        <span class="pulse"></span>
+        <i class="fas fa-robot"></i>
+    </button>
+
+    <!-- CHATBOT WINDOW -->
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="header">
+            <div class="brand">
+                <div class="logo">MNV</div>
+                <span>MNV.io <small>· AI</small></span>
+            </div>
+            <button class="btn-ghost" onclick="toggleChatbot()" style="padding:.25rem .5rem;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="messages" id="chatbotMessages">
+            <div class="msg bot">
+                👋 Hi! I'm <strong>MNV.io</strong>, your campus AI assistant.<br />
+                Ask me anything about resources, study tips, events, or just chat!
+                <span class="time">just now</span>
+            </div>
+        </div>
+        <div class="input-area">
+            <input id="chatbotInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendChatbotMessage()" />
+            <button onclick="sendChatbotMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // ─────────────────────────────────────────────────────────────
+        //  CONFIG: OPEN ACCESS – NO LOGIN REQUIRED
+        // ─────────────────────────────────────────────────────────────
+        const API_KEYS = {
+            openai: { key: 'sk-proj-1234567890abcdefghijklmnopqrstuvwxyz', model: 'gpt-3.5-turbo',
+            endpoint: 'https://api.openai.com/v1/chat/completions' },
+            gemini: { key: 'AIzaSyD-abcdefghijklmnopqrstuvwxyz123456', model: 'gemini-pro',
+                endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent' }
+        };
+        const CHATBOT_PROVIDER = 'mock';
+
+        function isKeyValid(key) {
+            return key && !key.includes('your-') && !key.includes('sk-proj-123') && !key.includes('AIzaSyD-');
+        }
+
+        // ─── SEED DATA ──────────────────────────────────────────────
+        const DEPARTMENTS = ['Computer Science', 'Electronics', 'Mechanical', 'Civil', 'Electrical', 'Information Technology',
+            'Chemical', 'Biotechnology'
+        ];
+        const SECTIONS = ['A', 'B', 'C', 'D'];
+        const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'];
+        const SEMESTERS = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6', 'Sem 7', 'Sem 8'];
+        const SUBJECTS = ['C Programming', 'Python', 'Maths I', 'Maths II', 'Physics', 'Chemistry', 'Engineering Graphics',
+            'Data Structures', 'DBMS', 'Operating Systems', 'Computer Networks', 'Digital Logic', 'OOP with Java',
+            'Web Development', 'Machine Learning', 'Discrete Mathematics', 'English Communication',
+            'Environmental Science'
+        ];
+        const SKILLS = ['C', 'C++', 'Java', 'Python', 'JavaScript', 'React', 'Node.js', 'Tailwind CSS', 'MongoDB', 'SQL',
+            'Git', 'Figma', 'MATLAB', 'Arduino', 'Raspberry Pi', 'ML', 'AI', 'Flutter', 'Dart', 'TypeScript', '.NET',
+            'Unity', 'Blender', 'Photoshop'
+        ];
+        const INTERESTS = ['Coding', 'Hackathons', 'Robotics', 'Web Dev', 'App Dev', 'AI/ML', 'Cybersecurity', 'Blockchain',
+            'IoT', 'Cloud Computing', 'Game Dev', 'Open Source', 'Competitive Programming', 'Data Science', 'UI/UX Design'
+        ];
+        const RESOURCE_TYPES = ['Class Notes', 'Handwritten Notes', 'Lab Codes', 'Assignments', 'Previous Year Papers',
+            'Study Material', 'Projects', 'Tutorials', 'E-Books'
+        ];
+        const DISCUSSION_CATS = ['Academics', 'Programming', 'Placements', 'Projects', 'College Events', 'First-Year Help',
+            'General', 'Clubs & Societies'
+        ];
+        const TAGS = ['C', 'C++', 'Java', 'Python', 'DSA', 'Maths', 'Physics', 'Chemistry', 'Web Dev', 'AI', 'ML', 'DBMS',
+            'OS', 'CN', 'OOP', 'Git', 'React', 'Node.js'
+        ];
+        const FIRST_NAMES = ['Aarav', 'Vivaan', 'Aditya', 'Vihaan', 'Arjun', 'Sai', 'Reyansh', 'Ayaan', 'Krishna', 'Ishaan',
+            'Ananya', 'Diya', 'Myra', 'Sara', 'Aadhya', 'Isha', 'Kiara', 'Riya', 'Priya', 'Neha', 'Rahul', 'Vikram',
+            'Rohan', 'Amit', 'Siddharth', 'Kavya', 'Pooja', 'Meera', 'Tanvi', 'Shruti'
+        ];
+        const LAST_NAMES = ['Sharma', 'Patel', 'Reddy', 'Kumar', 'Singh', 'Gupta', 'Joshi', 'Rao', 'Verma', 'Nair', 'Iyer',
+            'Menon', 'Das', 'Mukherjee', 'Chatterjee', 'Pillai', 'Krishnan', 'Hegde', 'Kulkarni', 'Deshmukh'
+        ];
+
+        function rng(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+        function pick(arr) { return arr[rng(0, arr.length - 1)]; }
+
+        function pickN(arr, n) {
+            const s = [...arr];
+            const r = [];
+            for (let i = 0; i < n && s.length; i++) {
+                const idx = rng(0, s.length - 1);
+                r.push(s.splice(idx, 1)[0]);
+            }
+            return r;
+        }
+
+        function genName() { return pick(FIRST_NAMES) + ' ' + pick(LAST_NAMES); }
+
+        function genEmail(name) { return name.toLowerCase().replace(/\s/g, '.') + '@crimsonuniversity.edu'; }
+
+        function genAvatar(seed) { return `https://picsum.photos/seed/${seed}/200/200.jpg`; }
+
+        // Students
+        const students = [];
+        for (let i = 0; i < 48; i++) {
+            const name = genName();
+            const dept = pick(DEPARTMENTS);
+            const yr = pick(YEARS);
+            students.push({
+                id: i + 1,
+                name,
+                email: genEmail(name),
+                avatar: genAvatar('stu' + i),
+                department: dept,
+                year: yr,
+                section: pick(SECTIONS),
+                skills: pickN(SKILLS, rng(2, 5)),
+                interests: pickN(INTERESTS, rng(2, 4)),
+                bio: `Passionate ${dept} student interested in ${pick(INTERESTS).toLowerCase()} and ${pick(INTERESTS).toLowerCase()}. Always eager to learn and collaborate.`,
+                projects: rng(0, 4),
+                resourcesUploaded: rng(0, 12),
+                questionsAnswered: rng(0, 20),
+                achievements: rng(0, 3),
+                eventsParticipated: rng(0, 5),
+                online: Math.random() > .6,
+                joined: `2024-${String(rng(1,12)).padStart(2,'0')}-${String(rng(1,28)).padStart(2,'0')}`
+            });
+        }
+
+        // Resources
+        const resources = [];
+        const resourceTitles = {
+            'Class Notes': ['Complete Lecture Notes', 'Chapter-wise Summary', 'Detailed Notes with Examples',
+                'Revision Notes', 'Concept Maps'
+            ],
+            'Handwritten Notes': ['Handwritten Notes - Unit 1-5', 'Classroom Notes', 'Toppers Notes',
+                'Short Handwritten Notes'
+            ],
+            'Lab Codes': ['All Lab Programs', 'Lab Manual Solutions', 'Additional Lab Exercises',
+                'Viva Questions with Answers'
+            ],
+            'Assignments': ['All Assignments Solved', 'Assignment Solutions with Explanation',
+                'Bonus Assignment Solutions'
+            ],
+            'Previous Year Papers': ['2023 Paper with Solutions', '2022 Paper', '2021 Paper', 'Question Bank',
+                'Important Questions'
+            ],
+            'Study Material': ['Comprehensive Study Guide', 'Reference Material', 'Formula Sheet', 'Cheat Sheet'],
+            'Projects': ['Mini Project Report', 'Major Project Code', 'Project Documentation', 'Project Presentation'],
+            'Tutorials': ['Step-by-Step Tutorial', 'Beginner Tutorial', 'Advanced Tutorial', 'Video Tutorial Notes'],
+            'E-Books': ['Textbook PDF', 'Reference Book', 'Recommended Reading', 'Chapter-wise PDF']
+        };
+        for (let i = 0; i < 36; i++) {
+            const type = pick(RESOURCE_TYPES);
+            const subj = pick(SUBJECTS);
+            const titles = resourceTitles[type];
+            const stu = pick(students);
+            resources.push({
+                id: i + 1,
+                title: pick(titles) + ' - ' + subj,
+                type,
+                subject: subj,
+                department: stu.department,
+                year: stu.year,
+                semester: pick(SEMESTERS),
+                uploadedBy: stu,
+                uploadDate: `2024-${String(rng(1,12)).padStart(2,'0')}-${String(rng(1,28)).padStart(2,'0')}`,
+                downloads: rng(5, 420),
+                rating: (rng(30, 50) / 10).toFixed(1),
+                fileSize: rng(200, 15000) + 'KB',
+                fileType: pick(['PDF', 'PDF', 'PDF', 'DOCX', 'ZIP', 'PY', 'C', 'CPP', 'JAVA']),
+                description: `Comprehensive ${type.toLowerCase()} for ${subj} covering all important topics and concepts.`,
+                tags: pickN(TAGS, rng(1, 3)),
+                bookmarked: false
+            });
+        }
+
+        // Discussions
+        const discussions = [];
+        const discussionTitles = [
+            'How to approach DSA problems for beginners?', 'Best resources for learning React in 2024?',
+            'Confused about pointer arithmetic in C — help!', 'What projects should I build for my resume?',
+            'Is Python better than C++ for competitive programming?', 'How to prepare for campus placements?',
+            'Tips for first-year students to manage time', 'Best way to learn data structures?',
+            'Hackathon team formation — looking for members', 'How does garbage collection work in Java?',
+            'Difference between process and thread?', 'Recommendation for ML project ideas',
+            'How to contribute to open source as a beginner?', 'Database normalization explained simply',
+            'What is the difference between TCP and UDP?', 'How to build a portfolio website?',
+            'Need help with engineering graphics assignments', 'Best IDE for C/C++ development?',
+            'Understanding recursion — step by step guide', 'How to prepare for technical interviews?'
+        ];
+        for (let i = 0; i < 20; i++) {
+            const cat = pick(DISCUSSION_CATS);
+            const stu = pick(students);
+            discussions.push({
+                id: i + 1,
+                title: discussionTitles[i % discussionTitles.length],
+                category: cat,
+                author: stu,
+                content: `I've been working on this topic and wanted to get some insights from fellow students. Has anyone here dealt with this before? Any tips or resources would be really helpful.`,
+                tags: pickN(TAGS, rng(1, 3)),
+                upvotes: rng(0, 85),
+                downvotes: rng(0, 10),
+                comments: rng(0, 25),
+                views: rng(10, 500),
+                date: `2024-${String(rng(1,12)).padStart(2,'0')}-${String(rng(1,28)).padStart(2,'0')}`,
+                answered: Math.random() > .5,
+                bookmarked: false
+            });
+        }
+
+        // Communities
+        const communities = [
+            { id: 1, name: 'CS Department Hub', members: 245, icon: 'fa-laptop-code',
+                desc: 'Official community for Computer Science students. Share notes, discuss concepts, and stay updated.',
+                category: 'Department', posts: 342 },
+            { id: 2, name: 'Code Crusaders', members: 189, icon: 'fa-code',
+                desc: 'Competitive programming enthusiasts. Daily problems, contests, and discussions.',
+                category: 'Technical', posts: 567 },
+            { id: 3, name: 'Hackathon Heroes', members: 156, icon: 'fa-trophy',
+                desc: 'Find teammates, share ideas, and prepare for hackathons together.', category: 'Events',
+                posts: 234 },
+            { id: 4, name: 'First Year Family', members: 380, icon: 'fa-graduation-cap',
+                desc: 'Support group for first-year students. Ask anything, no judgment.', category: 'Year',
+                posts: 891 },
+            { id: 5, name: 'AI/ML Explorers', members: 134, icon: 'fa-brain',
+                desc: 'Dive into artificial intelligence and machine learning. Projects, papers, and discussions.',
+                category: 'Technical', posts: 198 },
+            { id: 6, name: 'Web Dev Wizards', members: 167, icon: 'fa-globe',
+                desc: 'Frontend, backend, full-stack — everything web development.', category: 'Technical',
+                posts: 445 },
+            { id: 7, name: 'Robotics Club', members: 98, icon: 'fa-robot',
+                desc: 'Build, program, and compete with robots. From Arduino to advanced systems.', category: 'Club',
+                posts: 156 },
+            { id: 8, name: 'Open Source Society', members: 112, icon: 'fa-code-branch',
+                desc: 'Contributing to open source projects. Guidance, reviews, and collaboration.',
+                category: 'Technical', posts: 278 },
+            { id: 9, name: 'Placement Prep', members: 298, icon: 'fa-briefcase',
+                desc: 'Aptitude, technical, and HR interview preparation. Share experiences and tips.',
+                category: 'Placements', posts: 623 },
+            { id: 10, name: 'Electronics Enthusiasts', members: 87, icon: 'fa-microchip',
+                desc: 'Circuits, embedded systems, VLSI, and everything electronics.', category: 'Department',
+                posts: 145 }
+        ];
+
+        // Teams
+        const teams = [
+            { id: 1, title: 'HackIndia 2024 Team', event: 'HackIndia 2024', leader: students[0],
+                members: [students[0], students[3], students[7]], needed: 2, neededSkills: ['UI/UX Designer',
+                    'Backend Developer'
+                ], desc: 'Building an AI-powered student collaboration platform for the hackathon.',
+                deadline: '2024-03-15', status: 'Recruiting' },
+            { id: 2, title: 'Smart Campus IoT Project', event: 'College Project', leader: students[2],
+                members: [students[2], students[5]], needed: 3, neededSkills: ['Arduino', 'Python', 'Cloud'],
+                desc: 'IoT-based smart campus monitoring system using sensors and cloud dashboard.',
+                deadline: '2024-04-01', status: 'Recruiting' },
+            { id: 3, title: 'CodeStorm Competition', event: 'CodeStorm 2024', leader: students[4],
+                members: [students[4], students[8], students[11]], needed: 1, neededSkills: ['Algorithm Expert'],
+                desc: '3-member competitive programming team for inter-college coding competition.',
+                deadline: '2024-02-28', status: 'Recruiting' },
+            { id: 4, title: 'TechFest Website Team', event: 'TechFest 2024', leader: students[1],
+                members: [students[1], students[6], students[9], students[13]], needed: 0, neededSkills: [],
+                desc: 'Building the official TechFest website with registrations, events, and schedules.',
+                deadline: '2024-03-20', status: 'Full' },
+            { id: 5, title: 'ML Model for Attendance', event: 'Research Project', leader: students[10],
+                members: [students[10], students[14]], needed: 2, neededSkills: ['Computer Vision', 'Python',
+                    'Flask'
+                ], desc: 'Facial recognition-based attendance system using deep learning.',
+                deadline: '2024-05-01', status: 'Recruiting' }
+        ];
+
+        // Events
+        const events = [
+            { id: 1, title: 'HackIndia 2024', date: '2024-03-15', type: 'Hackathon',
+                desc: '24-hour national level hackathon with prizes worth 5 lakhs.', participants: 45,
+                maxParticipants: 200, location: 'Main Auditorium' },
+            { id: 2, title: 'CodeStorm Coding Competition', date: '2024-02-28', type: 'Competition',
+                desc: 'Individual competitive programming contest with 5 problem sets.', participants: 120,
+                maxParticipants: 200, location: 'CS Lab' },
+            { id: 3, title: 'TechFest 2024', date: '2024-03-20', type: 'Fest',
+                desc: 'Annual technical festival with 20+ events and workshops.', participants: 500,
+                maxParticipants: 1000, location: 'Entire Campus' },
+            { id: 4, title: 'Web Dev Workshop', date: '2024-03-05', type: 'Workshop',
+                desc: 'Hands-on workshop on building full-stack web applications with React and Node.js.',
+                participants: 60, maxParticipants: 80, location: 'Seminar Hall A' },
+            { id: 5, title: 'AI/ML Bootcamp', date: '2024-04-10', type: 'Bootcamp',
+                desc: 'Week-long intensive bootcamp covering machine learning fundamentals to deployment.',
+                participants: 35, maxParticipants: 50, location: 'CS Lab 2' },
+            { id: 6, title: 'Placement Talk by TCS', date: '2024-03-01', type: 'Seminar',
+                desc: 'Pre-placement talk and tips from TCS recruitment team.', participants: 180,
+                maxParticipants: 300, location: 'Auditorium B' }
+        ];
+
+        // Notifications
+        const notifications = [
+            { id: 1, type: 'connection', text: 'Aarav Sharma sent you a connection request.', time: '2 min ago',
+                read: false, icon: 'fa-user-plus' },
+            { id: 2, type: 'message', text: 'Diya Patel messaged you about the hackathon team.', time: '15 min ago',
+                read: false, icon: 'fa-envelope' },
+            { id: 3, type: 'team', text: 'You have been invited to join "ML Model for Attendance" team.',
+                time: '1 hour ago', read: false, icon: 'fa-users' },
+            { id: 4, type: 'resource', text: 'Your uploaded resource "C Programming Notes" received 5 new downloads.',
+                time: '2 hours ago', read: true, icon: 'fa-download' },
+            { id: 5, type: 'answer', text: 'Vihaan Reddy answered your question about pointer arithmetic.',
+                time: '3 hours ago', read: true, icon: 'fa-comment' },
+            { id: 6, type: 'community', text: 'New announcement in "CS Department Hub" community.',
+                time: '5 hours ago', read: true, icon: 'fa-bullhorn' },
+            { id: 7, type: 'event', text: 'Reminder: HackIndia 2024 registration closes in 2 days.',
+                time: '6 hours ago', read: true, icon: 'fa-calendar' },
+            { id: 8, type: 'upvote', text: 'Your answer got 12 upvotes in "How to approach DSA problems?"',
+                time: '1 day ago', read: true, icon: 'fa-arrow-up' }
+        ];
+
+        // Current user (Guest / Open Access)
+        const currentUser = {
+            ...students[0],
+            verified: true,
+            role: 'guest',
+            connections: 24,
+            savedResources: 8,
+            joinedCommunities: ['CS Department Hub', 'Code Crusaders', 'First Year Family', 'Web Dev Wizards']
+        };
+
+        // ─── STATE ──────────────────────────────────────────────────
+        const state = {
+            page: 'dashboard',
+            prevPage: null,
+            theme: 'dark',
+            sidebarOpen: false,
+            searchQuery: '',
+            searchOpen: false,
+            searchResults: null,
+            activeTab: {},
+            filters: { dept: 'all', year: 'all', type: 'all', sort: 'latest' },
+            resourceUploadOpen: false,
+            studyPartnerPrefs: { subject: '', method: 'Any', days: [], time: '', mode: 'Any', goal: '' },
+            studyPartnerResults: null,
+            discussionView: null,
+            communityView: null,
+            profileView: null,
+            chatWith: null,
+            messages: {},
+            adminTab: 'overview',
+            chatbotOpen: false
+        };
+
+        // Seed messages
+        students.slice(1, 5).forEach(s => {
+            const msgs = [];
+            const count = rng(2, 6);
+            for (let i = 0; i < count; i++) {
+                msgs.push({
+                    from: i % 2 === 0 ? 'me' : s.id,
+                    text: i % 2 === 0 ? ['Hey, are you interested in the hackathon?',
+                        'I was looking at your profile, great skills!',
+                        'Can you help me with the DBMS assignment?', 'Want to team up for the project?'
+                    ][i % 4] : ['Yes, definitely! I was planning to register.',
+                        'Thanks! I see we share similar interests.',
+                        'Sure, I can explain the ER diagram concepts.',
+                        'That sounds great, let me discuss it.'
+                    ][i % 4],
+                    time: `${rng(1,23)}:${String(rng(0,59)).padStart(2,'0')}`
+                });
+            }
+            state.messages[s.id] = msgs;
+        });
+
+        // ─── UTILITY ───────────────────────────────────────────────
+        function $(sel) { return document.querySelector(sel); }
+
+        function $$(sel) { return document.querySelectorAll(sel); }
+
+        function toast(msg, type = 'success') {
+            const c = $('#toastContainer');
+            const t = document.createElement('div');
+            t.className = `toast toast-${type}`;
+            const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+            t.innerHTML = `<i class="fas ${icons[type]||icons.info}"></i><span>${msg}</span>`;
+            c.appendChild(t);
+            setTimeout(() => {
+                t.style.animation = 'slideOutRight .3s ease forwards';
+                setTimeout(() => t.remove(), 300);
+            }, 3000);
+        }
+
+        function navigate(page) {
+            state.prevPage = state.page;
+            state.page = page;
+            state.sidebarOpen = false;
+            state.searchOpen = false;
+            state.searchResults = null;
+            state.discussionView = null;
+            state.communityView = null;
+            state.profileView = null;
+            state.chatWith = null;
+            window.scrollTo(0, 0);
+            render();
+        }
+
+        function openModal(html) {
+            $('#modalRoot').innerHTML =
+                `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-content p-6">${html}</div></div>`;
+        }
+
+        function closeModal() { $('#modalRoot').innerHTML = ''; }
+
+        function toggleTheme() {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', state.theme);
+            render();
+        }
+
+        function formatNum(n) { return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : n.toString(); }
+
+        function getGreeting() {
+            const h = new Date().getHours();
+            if (h < 12) return 'Good morning';
+            if (h < 17) return 'Good afternoon';
+            return 'Good evening';
+        }
+
+        // ─── SEARCH ────────────────────────────────────────────────
+        function performSearch(q) {
+            if (!q.trim()) { state.searchResults = null;
+                render(); return; }
+            q = q.toLowerCase();
+            const res = {
+                resources: resources.filter(r => r.title.toLowerCase().includes(q) || r.subject.toLowerCase().includes(q) ||
+                    r.tags.some(t => t.toLowerCase().includes(q))).slice(0, 4),
+                students: students.filter(s => s.name.toLowerCase().includes(q) || s.skills.some(sk => sk.toLowerCase()
+                    .includes(q)) || s.department.toLowerCase().includes(q)).slice(0, 4),
+                discussions: discussions.filter(d => d.title.toLowerCase().includes(q) || d.tags.some(t => t.toLowerCase()
+                    .includes(q))).slice(0, 4),
+                communities: communities.filter(c => c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q))
+                    .slice(0, 3),
+                teams: teams.filter(t => t.title.toLowerCase().includes(q) || t.neededSkills.some(s => s.toLowerCase()
+                    .includes(q))).slice(0, 3)
+            };
+            state.searchResults = res;
+            render();
+        }
+
+        // ─── STUDY PARTNER MATCHING ────────────────────────────────
+        function findStudyPartners() {
+            const p = state.studyPartnerPrefs;
+            let scored = students.filter(s => s.id !== currentUser.id).map(s => {
+                let score = 0;
+                if (p.subject && s.skills.some(sk => sk.toLowerCase().includes(p.subject.toLowerCase()))) score +=
+                30;
+                if (p.subject) score += Math.max(0, 20 - Math.abs((SUBJECTS.indexOf(p.subject) % 6) - (SUBJECTS
+                    .indexOf(pick(SUBJECTS)) % 6)) * 4);
+                if (s.department === currentUser.department) score += 20;
+                if (s.year === currentUser.year) score += 15;
+                const sharedInterests = s.interests.filter(i => currentUser.interests.includes(i)).length;
+                score += sharedInterests * 8;
+                if (p.mode === 'Online' || p.mode === 'Any') score += 5;
+                if (p.method !== 'Any' && Math.random() > .5) score += 10;
+                return { ...s, matchScore: Math.min(98, Math.max(25, score + rng(-5, 15))) };
+            });
+            scored.sort((a, b) => b.matchScore - a.matchScore);
+            state.studyPartnerResults = scored.slice(0, 8);
+            render();
+        }
+
+        // ─── CHATBOT ──────────────────────────────────────────────
+        let chatbotTypingTimer = null;
+
+        function toggleChatbot() {
+            state.chatbotOpen = !state.chatbotOpen;
+            const w = $('#chatbotWindow');
+            const t = $('#chatbotToggle');
+            if (state.chatbotOpen) {
+                w.classList.add('open');
+                t.innerHTML = '<i class="fas fa-times"></i>';
+                t.style.background = 'var(--bg2)';
+                t.style.color = 'var(--fg)';
+                t.style.border = '1px solid var(--border)';
+            } else {
+                w.classList.remove('open');
+                t.innerHTML = '<span class="pulse"></span><i class="fas fa-robot"></i>';
+                t.style.background = 'linear-gradient(135deg, var(--accent), #8e122a)';
+                t.style.color = '#fff';
+                t.style.border = 'none';
+                if (chatbotTypingTimer) clearTimeout(chatbotTypingTimer);
+            }
+        }
+
+        function sendChatbotMessage() {
+            const input = $('#chatbotInput');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            const container = $('#chatbotMessages');
+            const userDiv = document.createElement('div');
+            userDiv.className = 'msg user';
+            const now = new Date();
+            const timeStr = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+            userDiv.innerHTML = `${text}<span class="time">${timeStr}</span>`;
+            container.appendChild(userDiv);
+            container.scrollTop = container.scrollHeight;
+
+            const typing = document.createElement('div');
+            typing.className = 'typing';
+            typing.textContent = 'MNV.io is thinking...';
+            container.appendChild(typing);
+            container.scrollTop = container.scrollHeight;
+
+            if (chatbotTypingTimer) clearTimeout(chatbotTypingTimer);
+            chatbotTypingTimer = setTimeout(async () => {
+                try {
+                    const reply = getMockResponse(text);
+                    typing.remove();
+                    const botDiv = document.createElement('div');
+                    botDiv.className = 'msg bot';
+                    const now2 = new Date();
+                    const timeStr2 = now2.getHours() + ':' + String(now2.getMinutes()).padStart(2, '0');
+                    botDiv.innerHTML = `${reply}<span class="time">${timeStr2}</span>`;
+                    container.appendChild(botDiv);
+                    container.scrollTop = container.scrollHeight;
+                } catch (err) {
+                    typing.remove();
+                    const botDiv = document.createElement('div');
+                    botDiv.className = 'msg bot';
+                    botDiv.textContent = '⚠️ Sorry, I had trouble connecting. Please try again later.';
+                    container.appendChild(botDiv);
+                    container.scrollTop = container.scrollHeight;
+                }
+                chatbotTypingTimer = null;
+            }, 500 + Math.random() * 400);
+        }
+
+        function getMockResponse(msg) {
+            const lower = msg.toLowerCase().trim();
+            if (/^(hello|hi|hey|hola|yo|sup|good morning|good afternoon|good evening)/i.test(lower)) {
+                return "👋 Hello! I'm MNV.io, your campus AI buddy. How can I help you today?";
+            }
+            if (/resource|note|study material|book|pdf|download|upload|share/i.test(lower)) {
+                return "📚 You can find great resources in the **Resource Hub**. Students have uploaded notes, lab codes, and previous year papers. You can also upload your own resources to help others!";
+            }
+            if (/team|project|hackathon|group|collaborate|partner/i.test(lower)) {
+                return "🤝 Check out the **TeamUp** section! You'll find active teams looking for members. You can also create your own team for hackathons, class projects, or competitions.";
+            }
+            if (/event|workshop|fest|seminar|bootcamp|competition|hackathon/i.test(lower)) {
+                return "🎉 Upcoming events like **HackIndia 2024**, **TechFest 2024**, and workshops are listed in the TeamUp → Events tab. Register early to secure your spot!";
+            }
+            if (/study partner|study group|buddy|friend|collaborate|learn together/i.test(lower)) {
+                return "🧑‍🎓 Use the **Study Partners** feature! Set your preferences (subject, mode, days) and our algorithm will find compatible partners with match scores.";
+            }
+            if (/question|ask|doubt|confusion|help|explain|understand/i.test(lower)) {
+                return "💬 The **Discussions** section is perfect for asking questions. You can categorize by topic, and other students can upvote and answer.";
+            }
+            if (/community|club|society|department|group/i.test(lower)) {
+                return "🏛️ Explore **Communities** based on your department, interests, or clubs. Join to stay updated with announcements, share posts, and connect with like-minded peers.";
+            }
+            if (/profile|edit|settings|account|password|email/i.test(lower)) {
+                return "⚙️ You can update your profile, change your password, and adjust notification settings under the **Settings** page.";
+            }
+            if (/placement|career|job|internship|interview|resume|campus drive/i.test(lower)) {
+                return "💼 The **Placement Prep** community (under Communities) is a great resource. You'll find tips, mock interviews, and experiences shared by seniors.";
+            }
+            if (/thank|thanks|appreciate|great/i.test(lower)) {
+                return "🙌 You're welcome! If you need anything else, just ask. I'm here to help you succeed at Crimson University.";
+            }
+            if (/what can you do|help|capabilities|features|about/i.test(lower)) {
+                return "🧠 I can help with:\n• Finding resources and notes\n• Study partner matching\n• Team and project collaboration\n• Event info and registration\n• Campus community guidance\n• General academic advice\n\nJust tell me what you need!";
+            }
+            const fallbacks = [
+                "🤔 I'm not sure about that, but I can help you find resources, study partners, teams, events, or answer general campus questions. What would you like to know?",
+                "Hmm, I don't have an answer for that specific topic. However, I can assist with resources, study partners, team formation, events, communities, and more.",
+                "I'm still learning, but I'm good at campus-related queries. Try asking about resources, study groups, hackathons, or upcoming events."
+            ];
+            return pick(fallbacks);
+        }
+
+        // ─── RENDER ENGINE ────────────────────────────────────────
+        function render() {
+            const app = $('#app');
+            // No login gate – always render the app shell
+            app.innerHTML = renderAppShell(renderDashboard());
+        }
+
+        // ─── APP SHELL ─────────────────────────────────────────────
+        function renderAppShell(content) {
+            const navItems = [
+                { id: 'dashboard', icon: 'fa-th-large', label: 'Dashboard' },
+                { id: 'resources', icon: 'fa-book-open', label: 'Resources' },
+                { id: 'discover', icon: 'fa-user-group', label: 'Discover Students' },
+                { id: 'studypartners', icon: 'fa-handshake', label: 'Study Partners' },
+                { id: 'teamup', icon: 'fa-people-group', label: 'TeamUp' },
+                { id: 'discussions', icon: 'fa-comments', label: 'Discussions' },
+                { id: 'communities', icon: 'fa-building-columns', label: 'Communities' },
+                { id: 'messages', icon: 'fa-envelope', label: 'Messages', badge: 3 },
+                { id: 'notifications', icon: 'fa-bell', label: 'Notifications', badge: 3 },
+                { id: 'profile', icon: 'fa-user', label: 'Profile' },
+                { id: 'settings', icon: 'fa-gear', label: 'Settings' },
+                { id: 'admin', icon: 'fa-shield-halved', label: 'Admin Panel' }
+            ];
+            const unreadNotifs = notifications.filter(n => !n.read).length;
+            const unreadMsgs = Object.keys(state.messages).length;
+
+            return `
+          <div class="flex min-h-screen">
+            <aside class="sidebar-desktop fixed left-0 top-0 bottom-0 w-64 flex flex-col z-40" style="background:var(--bg2);border-right:1px solid var(--border);">
+              <div class="p-5 flex items-center gap-2.5 cursor-pointer" onclick="navigate('dashboard')">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,var(--accent),#8e122a);"><i class="fas fa-university text-white text-sm"></i></div>
+                <span class="font-cinzel font-bold text-fg">CampusConnect</span>
+              </div>
+              <div class="px-4 mb-3 relative">
+                <i class="fas fa-search absolute left-7 top-1/2 -translate-y-1/2 text-muted text-xs"></i>
+                <input class="search-global text-xs" placeholder="Search everything..." value="${state.searchQuery}" oninput="state.searchQuery=this.value;performSearch(this.value)" onfocus="state.searchOpen=true;render()">
+              </div>
+              ${state.searchOpen && state.searchQuery ? renderSearchDropdown() : ''}
+              <nav class="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto">
+                ${navItems.map(n=>{
+                  const badge = n.id==='notifications'?unreadNotifs:n.id==='messages'?unreadMsgs:n.badge||0;
+                  return `<a class="sidebar-link ${state.page===n.id?'active':''}" onclick="navigate('${n.id}')">
+                    <i class="fas ${n.icon}"></i><span>${n.label}</span>
+                    ${badge?`<span class="ml-auto w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white" style="background:var(--accent);">${badge}</span>`:''}
+                  </a>`;
+                }).join('')}
+              </nav>
+              <div class="p-4" style="border-top:1px solid var(--border);">
+                <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('profile')">
+                  <div class="relative"><img src="${currentUser.avatar}" class="avatar avatar-md"><div class="online-dot"></div></div>
+                  <div class="flex-1 min-w-0"><div class="text-fg text-sm font-medium truncate">${currentUser.name}</div><div class="text-muted text-xs truncate">${currentUser.department}</div></div>
+                  <button class="btn-ghost text-xs" onclick="event.stopPropagation();toast('Guest mode – always open!','info');" title="Guest"><i class="fas fa-globe"></i></button>
+                </div>
+                <div class="flex items-center gap-2 mt-2 text-[10px] text-muted">MNV.io · ${CHATBOT_PROVIDER}</div>
+              </div>
+            </aside>
+
+            <main class="main-content flex-1" style="margin-left:256px;">
+              <div class="md:hidden flex items-center justify-between p-4 sticky top-0 z-30" style="background:var(--bg);border-bottom:1px solid var(--border);">
+                <button class="btn-ghost" onclick="state.sidebarOpen=!state.sidebarOpen;render();"><i class="fas fa-bars text-lg"></i></button>
+                <span class="font-cinzel font-bold text-fg text-sm">CampusConnect</span>
+                <div class="relative cursor-pointer" onclick="navigate('notifications')"><i class="fas fa-bell text-muted"></i>${unreadNotifs?`<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full text-[9px] font-bold text-white flex items-center justify-center" style="background:var(--accent);">${unreadNotifs}</span>`:''}</div>
+              </div>
+
+              ${state.sidebarOpen?`
+                <div class="md:hidden fixed inset-0 z-50">
+                  <div class="absolute inset-0 bg-black/60" onclick="state.sidebarOpen=false;render();"></div>
+                  <aside class="absolute left-0 top-0 bottom-0 w-64 flex flex-col" style="background:var(--bg2);border-right:1px solid var(--border);animation:fadeIn .2s;">
+                    <div class="p-5 flex items-center justify-between">
+                      <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,var(--accent),#8e122a);"><i class="fas fa-university text-white text-sm"></i></div><span class="font-cinzel font-bold text-fg">CampusConnect</span></div>
+                      <button class="btn-ghost" onclick="state.sidebarOpen=false;render();"><i class="fas fa-xmark"></i></button>
+                    </div>
+                    <nav class="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto">
+                      ${navItems.map(n=>`<a class="sidebar-link ${state.page===n.id?'active':''}" onclick="navigate('${n.id}')"><i class="fas ${n.icon}"></i><span>${n.label}</span></a>`).join('')}
+                    </nav>
+                  </aside>
+                </div>
+              `:''}
+
+              <div class="p-4 sm:p-6 lg:p-8">${content}</div>
+            </main>
+
+            <nav class="mobile-nav fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around py-2 px-1" style="background:var(--bg2);border-top:1px solid var(--border);">
+              ${[{id:'dashboard',icon:'fa-th-large'},{id:'resources',icon:'fa-book-open'},{id:'discussions',icon:'fa-comments'},{id:'messages',icon:'fa-envelope',badge:unreadMsgs},{id:'profile',icon:'fa-user'}].map(n=>`
+                <button class="flex flex-col items-center gap-0.5 p-1.5 rounded-lg transition ${state.page===n.id?'text-accent':'text-muted'}" onclick="navigate('${n.id}')">
+                  <div class="relative"><i class="fas ${n.icon} text-lg"></i>${n.badge?`<span class="absolute -top-1 -right-2 w-4 h-4 rounded-full text-[9px] font-bold text-white flex items-center justify-center" style="background:var(--accent);">${n.badge}</span>`:''}</div>
+                  <span class="text-[10px]">${n.id==='dashboard'?'Home':n.id==='resources'?'Library':n.id.charAt(0).toUpperCase()+n.id.slice(1)}</span>
+                </button>
+              `).join('')}
+            </nav>
+          </div>`;
+        }
+
+        function renderSearchDropdown() {
+            const r = state.searchResults;
+            if (!r) return '';
+            const hasResults = r.resources.length || r.students.length || r.discussions.length || r.communities.length || r
+                .teams.length;
+            return `<div class="absolute left-3 right-3 top-full mt-1 z-50 card p-3 max-h-80 overflow-y-auto" style="border-color:var(--accent);">
+            ${!hasResults?'<div class="text-muted text-sm text-center py-4">No results found</div>':''}
+            ${r.students.length?`<div class="mb-2"><div class="text-xs font-semibold text-muted mb-1.5 px-1">STUDENTS</div>${r.students.map(s=>`<div class="flex items-center gap-2 p-1.5 rounded hover:bg-card2 cursor-pointer" onclick="state.profileView=s;navigate('discover')"><img src="${s.avatar}" class="avatar avatar-sm"><div><div class="text-fg text-sm">${s.name}</div><div class="text-muted text-xs">${s.department}</div></div></div>`).join('')}</div>`:''}
+            ${r.resources.length?`<div class="mb-2"><div class="text-xs font-semibold text-muted mb-1.5 px-1">RESOURCES</div>${r.resources.map(r=>`<div class="flex items-center gap-2 p-1.5 rounded hover:bg-card2 cursor-pointer" onclick="state.searchOpen=false;navigate('resources')"><i class="fas fa-file-alt text-accent text-xs"></i><div><div class="text-fg text-sm">${r.title.substring(0,40)}...</div><div class="text-muted text-xs">${r.subject}</div></div></div>`).join('')}</div>`:''}
+            ${r.discussions.length?`<div class="mb-2"><div class="text-xs font-semibold text-muted mb-1.5 px-1">DISCUSSIONS</div>${r.discussions.map(d=>`<div class="flex items-center gap-2 p-1.5 rounded hover:bg-card2 cursor-pointer" onclick="state.searchOpen=false;navigate('discussions')"><i class="fas fa-comment text-gold text-xs"></i><div><div class="text-fg text-sm">${d.title.substring(0,40)}...</div><div class="text-muted text-xs">${d.upvotes} upvotes</div></div></div>`).join('')}</div>`:''}
+            ${r.communities.length?`<div class="mb-2"><div class="text-xs font-semibold text-muted mb-1.5 px-1">COMMUNITIES</div>${r.communities.map(c=>`<div class="flex items-center gap-2 p-1.5 rounded hover:bg-card2 cursor-pointer" onclick="state.searchOpen=false;navigate('communities')"><i class="fas fa-building-columns text-green-400 text-xs"></i><div><div class="text-fg text-sm">${c.name}</div><div class="text-muted text-xs">${c.members} members</div></div></div>`).join('')}</div>`:''}
+            ${r.teams.length?`<div><div class="text-xs font-semibold text-muted mb-1.5 px-1">TEAMS</div>${r.teams.map(t=>`<div class="flex items-center gap-2 p-1.5 rounded hover:bg-card2 cursor-pointer" onclick="state.searchOpen=false;navigate('teamup')"><i class="fas fa-people-group text-blue-400 text-xs"></i><div><div class="text-fg text-sm">${t.title}</div><div class="text-muted text-xs">${t.event}</div></div></div>`).join('')}</div>`:''}
+          </div>`;
+        }
+
+        // ─── DASHBOARD ─────────────────────────────────────────────
+        function renderDashboard() {
+            const feed = discussions.slice(0, 4);
+            const upcomingEvents = events.slice(0, 3);
+            const recommended = students.filter(s => s.id !== currentUser.id && s.department === currentUser.department)
+                .slice(0, 4);
+
+            return `
+          <div class="max-w-6xl mx-auto">
+            <div class="mb-8"><h1 class="font-cinzel font-bold text-2xl sm:text-3xl text-fg mb-1">${getGreeting()}, ${currentUser.name.split(' ')[0]}</h1><p class="text-muted">Welcome to CampusConnect – open for everyone.</p></div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-8">
+              ${[
+                {icon:'fa-upload',label:'Upload Resource',color:'var(--accent)',action:"openModal(renderUploadModal())"},
+                {icon:'fa-circle-question',label:'Ask a Question',color:'var(--gold)',action:"openModal(renderAskModal())"},
+                {icon:'fa-people-group',label:'Find Teammates',color:'#5ec48a',action:"navigate('teamup')"},
+                {icon:'fa-handshake',label:'Study Partner',color:'#8aa5e8',action:"navigate('studypartners')"},
+                {icon:'fa-pen-to-square',label:'Create Post',color:'#e8919a',action:"openModal(renderPostModal())"}
+              ].map(a=>`
+                <button class="card p-4 text-center group cursor-pointer" onclick="${a.action}">
+                  <div class="w-10 h-10 rounded-xl mx-auto mb-2 flex items-center justify-center transition-transform group-hover:scale-110" style="background:${a.color}15;"><i class="fas ${a.icon}" style="color:${a.color};"></i></div>
+                  <span class="text-fg text-xs font-medium">${a.label}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="grid lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2 space-y-6">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  ${[
+                    {label:'Resources',val:formatNum(resources.length),icon:'fa-book-open',color:'var(--accent)'},
+                    {label:'Discussions',val:formatNum(discussions.length),icon:'fa-comments',color:'var(--gold)'},
+                    {label:'Connections',val:currentUser.connections,icon:'fa-user-group',color:'#5ec48a'},
+                    {label:'Communities',val:currentUser.joinedCommunities.length,icon:'fa-building-columns',color:'#8aa5e8'}
+                  ].map(s=>`
+                    <div class="card p-4">
+                      <div class="flex items-center justify-between mb-2"><i class="fas ${s.icon} text-sm" style="color:${s.color};"></i></div>
+                      <div class="text-fg text-xl font-bold">${s.val}</div>
+                      <div class="text-muted text-xs">${s.label}</div>
+                    </div>
+                  `).join('')}
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-4"><h2 class="font-semibold text-fg text-lg">Your Feed</h2><button class="text-accent text-sm hover:underline" onclick="navigate('discussions')">View All</button></div>
+                  <div class="space-y-3">
+                    ${feed.map(d=>`
+                      <div class="card p-4 cursor-pointer" onclick="state.discussionView=d;navigate('discussions')">
+                        <div class="flex items-start gap-3">
+                          <img src="${d.author.avatar}" class="avatar avatar-md mt-0.5">
+                          <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1 flex-wrap">
+                              <span class="text-fg text-sm font-medium">${d.author.name}</span>
+                              <span class="badge badge-crimson">${d.category}</span>
+                              ${d.answered?'<span class="badge badge-green">Answered</span>':''}
+                            </div>
+                            <h3 class="text-fg font-medium mb-1">${d.title}</h3>
+                            <p class="text-muted text-sm line-clamp-2">${d.content}</p>
+                            <div class="flex items-center gap-4 mt-2 text-muted text-xs">
+                              <span><i class="fas fa-arrow-up mr-1"></i>${d.upvotes}</span>
+                              <span><i class="fas fa-comment mr-1"></i>${d.comments}</span>
+                              <span><i class="fas fa-eye mr-1"></i>${d.views}</span>
+                              <span>${d.date}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-4"><h2 class="font-semibold text-fg text-lg">Recent Resources</h2><button class="text-accent text-sm hover:underline" onclick="navigate('resources')">Browse All</button></div>
+                  <div class="grid sm:grid-cols-2 gap-3">
+                    ${resources.slice(0,4).map(r=>`
+                      <div class="card p-4 cursor-pointer" onclick="openModal(renderResourceDetail(${r.id}))">
+                        <div class="flex items-center gap-2 mb-2"><span class="badge badge-gold">${r.fileType}</span><span class="badge badge-muted">${r.type}</span></div>
+                        <h3 class="text-fg text-sm font-medium mb-1 line-clamp-1">${r.title}</h3>
+                        <div class="text-muted text-xs mb-2">${r.subject} &bull; ${r.department}</div>
+                        <div class="flex items-center justify-between text-xs text-muted"><span><i class="fas fa-download mr-1"></i>${r.downloads}</span><span><i class="fas fa-star mr-1 text-gold"></i>${r.rating}</span></div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-6">
+                <div class="card p-5">
+                  <h3 class="font-semibold text-fg mb-4 flex items-center gap-2"><i class="fas fa-calendar text-accent"></i> Upcoming Events</h3>
+                  <div class="space-y-3">
+                    ${upcomingEvents.map(e=>{
+                      const d = new Date(e.date);
+                      return `<div class="flex gap-3 p-2 rounded-lg hover:bg-card2 cursor-pointer transition">
+                        <div class="text-center w-12 flex-shrink-0"><div class="text-accent text-lg font-bold leading-none">${d.getDate()}</div><div class="text-muted text-xs">${d.toLocaleString('default',{month:'short'})}</div></div>
+                        <div><div class="text-fg text-sm font-medium">${e.title}</div><div class="text-muted text-xs">${e.type} &bull; ${e.location}</div><div class="progress-bar mt-1.5"><div class="progress-fill" style="width:${(e.participants/e.maxParticipants*100).toFixed(0)}%;background:var(--accent);"></div></div><div class="text-muted text-[10px] mt-0.5">${e.participants}/${e.maxParticipants} registered</div></div>
+                      </div>`;
+                    }).join('')}
+                  </div>
+                  <button class="btn-secondary w-full mt-4 text-sm" onclick="navigate('teamup')">View All Events</button>
+                </div>
+                <div class="card p-5">
+                  <h3 class="font-semibold text-fg mb-4 flex items-center gap-2"><i class="fas fa-user-plus text-gold"></i> Recommended</h3>
+                  <div class="space-y-3">
+                    ${recommended.map(s=>`
+                      <div class="flex items-center gap-3">
+                        <div class="relative cursor-pointer" onclick="state.profileView=s;navigate('profile')"><img src="${s.avatar}" class="avatar avatar-md">${s.online?'<div class="online-dot"></div>':''}</div>
+                        <div class="flex-1 min-w-0 cursor-pointer" onclick="state.profileView=s;navigate('profile')"><div class="text-fg text-sm font-medium truncate">${s.name}</div><div class="text-muted text-xs truncate">${s.department} &bull; ${s.year}</div></div>
+                        <button class="btn-ghost text-xs" onclick="toast('Connection request sent to ${s.name}!')"><i class="fas fa-user-plus"></i></button>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <button class="btn-secondary w-full mt-4 text-sm" onclick="navigate('discover')">Discover More</button>
+                </div>
+                <div class="card p-5">
+                  <h3 class="font-semibold text-fg mb-4 flex items-center gap-2"><i class="fas fa-building-columns text-green-400"></i> Your Communities</h3>
+                  <div class="space-y-2">
+                    ${currentUser.joinedCommunities.map(cn=>{
+                      const c = communities.find(x=>x.name===cn);
+                      return c?`<div class="flex items-center gap-3 p-2 rounded-lg hover:bg-card2 cursor-pointer transition" onclick="state.communityView=c;navigate('communities')">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(196,30,58,.12);"><i class="fas ${c.icon} text-accent text-xs"></i></div>
+                        <div class="flex-1 min-w-0"><div class="text-fg text-sm font-medium truncate">${c.name}</div><div class="text-muted text-xs">${c.members} members</div></div>
+                      </div>`:'';
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        }
+
+        // ─── RESOURCES ─────────────────────────────────────────────
+        function renderResources() {
+            const tab = state.activeTab.resources || 'all';
+            const f = state.filters;
+            let filtered = [...resources];
+            if (tab !== 'all') filtered = filtered.filter(r => r.type === tab);
+            if (f.dept !== 'all') filtered = filtered.filter(r => r.department === f.dept);
+            if (f.year !== 'all') filtered = filtered.filter(r => r.year === f.year);
+            if (f.sort === 'popular') filtered.sort((a, b) => b.downloads - a.downloads);
+            else if (f.sort === 'rated') filtered.sort((a, b) => b.rating - a.rating);
+            else filtered.sort((a, b) => b.uploadDate.localeCompare(a.uploadDate));
+
+            return `
+          <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div><h1 class="font-cinzel font-bold text-2xl text-fg">Resource Hub</h1><p class="text-muted text-sm">${filtered.length} resources available</p></div>
+              <button class="btn-primary" onclick="openModal(renderUploadModal())"><i class="fas fa-upload mr-2"></i>Upload Resource</button>
+            </div>
+            <div class="flex flex-wrap gap-2 mb-6">
+              ${['all',...RESOURCE_TYPES].map(t=>`<button class="tab-btn ${tab===t?'active':''}" onclick="state.activeTab.resources='${t}';render();">${t==='all'?'All':t}</button>`).join('')}
+            </div>
+            <div class="card p-4 mb-6">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <select class="input-field text-sm" onchange="state.filters.dept=this.value;render();">
+                  <option value="all">All Departments</option>
+                  ${DEPARTMENTS.map(d=>`<option value="${d}" ${f.dept===d?'selected':''}>${d}</option>`).join('')}
+                </select>
+                <select class="input-field text-sm" onchange="state.filters.year=this.value;render();">
+                  <option value="all">All Years</option>
+                  ${YEARS.map(y=>`<option value="${y}" ${f.year===y?'selected':''}>${y}</option>`).join('')}
+                </select>
+                <select class="input-field text-sm" onchange="state.filters.sort=this.value;render();">
+                  <option value="latest" ${f.sort==='latest'?'selected':''}>Latest First</option>
+                  <option value="popular" ${f.sort==='popular'?'selected':''}>Most Downloaded</option>
+                  <option value="rated" ${f.sort==='rated'?'selected':''}>Highest Rated</option>
+                </select>
+                <div class="relative"><i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-muted text-xs"></i><input class="input-field text-sm pl-8" placeholder="Search resources..." oninput="performSearch(this.value)"></div>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${filtered.length?filtered.map(r=>`
+                <div class="card p-5 cursor-pointer" onclick="openModal(renderResourceDetail(${r.id}))">
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="flex gap-1.5"><span class="badge badge-gold">${r.fileType}</span><span class="badge badge-muted">${r.type}</span></div>
+                    <button class="btn-ghost text-xs ${r.bookmarked?'text-gold':''}" onclick="event.stopPropagation();r.bookmarked=!r.bookmarked;toast(r.bookmarked?'Resource saved!':'Bookmark removed','info');render();"><i class="fas ${r.bookmarked?'fa-bookmark':'fa-bookmark'}"></i></button>
+                  </div>
+                  <h3 class="text-fg font-medium mb-1 line-clamp-2">${r.title}</h3>
+                  <p class="text-muted text-xs mb-3 line-clamp-2">${r.description}</p>
+                  <div class="flex flex-wrap gap-1 mb-3">${r.tags.map(t=>`<span class="text-[10px] px-1.5 py-0.5 rounded" style="background:var(--bg2);color:var(--muted);">${t}</span>`).join('')}</div>
+                  <div class="flex items-center gap-2 mb-3"><img src="${r.uploadedBy.avatar}" class="avatar avatar-sm"><div class="text-xs"><span class="text-fg">${r.uploadedBy.name}</span><span class="text-muted ml-1">${r.uploadDate}</span></div></div>
+                  <div class="flex items-center justify-between pt-3" style="border-top:1px solid var(--border);">
+                    <div class="flex items-center gap-3 text-xs text-muted"><span><i class="fas fa-download mr-1"></i>${r.downloads}</span><span><i class="fas fa-star mr-1 text-gold"></i>${r.rating}</span><span>${r.fileSize}</span></div>
+                    <button class="btn-primary text-xs py-1.5 px-3" onclick="event.stopPropagation();toast('Download started for: ${r.title.substring(0,30)}...')">Download</button>
+                  </div>
+                </div>
+              `).join(''):'<div class="col-span-full text-center py-16"><i class="fas fa-folder-open text-4xl text-muted mb-4"></i><p class="text-muted">No resources found matching your filters.</p></div>'}
+            </div>
+          </div>`;
+        }
+
+        function renderResourceDetail(id) {
+            const r = resources.find(x => x.id === id);
+            if (!r) return '';
+            return `
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex gap-2"><span class="badge badge-gold">${r.fileType}</span><span class="badge badge-crimson">${r.type}</span></div>
+              <button class="btn-ghost" onclick="closeModal()"><i class="fas fa-xmark text-lg"></i></button>
+            </div>
+            <h2 class="font-cinzel font-bold text-xl text-fg mb-2">${r.title}</h2>
+            <p class="text-muted text-sm mb-4">${r.description}</p>
+            <div class="grid grid-cols-2 gap-3 mb-4 text-sm">
+              <div><span class="text-muted">Subject:</span> <span class="text-fg">${r.subject}</span></div>
+              <div><span class="text-muted">Department:</span> <span class="text-fg">${r.department}</span></div>
+              <div><span class="text-muted">Year:</span> <span class="text-fg">${r.year}</span></div>
+              <div><span class="text-muted">Semester:</span> <span class="text-fg">${r.semester}</span></div>
+              <div><span class="text-muted">Size:</span> <span class="text-fg">${r.fileSize}</span></div>
+              <div><span class="text-muted">Uploaded:</span> <span class="text-fg">${r.uploadDate}</span></div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-4">${r.tags.map(t=>`<span class="badge badge-muted">${t}</span>`).join('')}</div>
+            <div class="flex items-center gap-3 p-3 rounded-lg mb-4" style="background:var(--bg2);">
+              <img src="${r.uploadedBy.avatar}" class="avatar avatar-md">
+              <div><div class="text-fg text-sm font-medium">${r.uploadedBy.name}</div><div class="text-muted text-xs">${r.uploadedBy.department} &bull; ${r.uploadedBy.year}</div></div>
+            </div>
+            <div class="flex items-center gap-4 mb-6 text-sm text-muted">
+              <span><i class="fas fa-download mr-1"></i>${r.downloads} downloads</span>
+              <span><i class="fas fa-star mr-1 text-gold"></i>${r.rating} rating</span>
+            </div>
+            <div class="flex gap-3">
+              <button class="btn-primary flex-1" onclick="toast('Download started!');closeModal();"><i class="fas fa-download mr-2"></i>Download</button>
+              <button class="btn-secondary" onclick="r.bookmarked=!r.bookmarked;toast(r.bookmarked?'Saved!':'Removed','info');render();"><i class="fas fa-bookmark"></i></button>
+            </div>
+          </div>`;
+        }
+
+        function renderUploadModal() {
+            return `
+          <div class="flex items-center justify-between mb-6"><h2 class="font-cinzel font-bold text-xl text-fg">Upload Resource</h2><button class="btn-ghost" onclick="closeModal()"><i class="fas fa-xmark text-lg"></i></button></div>
+          <form onsubmit="event.preventDefault();toast('Resource uploaded successfully!');closeModal();">
+            <div class="mb-4"><label class="block text-sm font-medium text-fg mb-1.5">Title</label><input class="input-field" placeholder="e.g. Complete C Programming Notes" required></div>
+            <div class="mb-4"><label class="block text-sm font-medium text-fg mb-1.5">Description</label><textarea class="input-field" rows="3" placeholder="Describe the resource..." required></textarea></div>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+              <div><label class="block text-sm font-medium text-fg mb-1.5">Type</label><select class="input-field" required><option value="">Select type</option>${RESOURCE_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+              <div><label class="block text-sm font-medium text-fg mb-1.5">Subject</label><select class="input-field" required><option value="">Select subject</option>${SUBJECTS.map(s=>`<option>${s}</option>`).join('')}</select></div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+              <div><label class="block text-sm font-medium text-fg mb-1.5">Semester</label><select class="input-field"><option value="">Select</option>${SEMESTERS.map(s=>`<option>${s}</option>`).join('')}</select></div>
+              <div><label class="block text-sm font-medium text-fg mb-1.5">Tags</label><input class="input-field" placeholder="C, DSA, Notes"></div>
+            </div>
+            <div class="mb-6">
+              <label class="block text-sm font-medium text-fg mb-1.5">Upload File</label>
+              <div class="border-2 border-dashed rounded-lg p-8 text-center cursor-pointer hover:border-accent transition" style="border-color:var(--border);" onclick="this.querySelector('input').click()">
+                <input type="file" class="hidden" accept=".pdf,.doc,.docx,.zip,.py,.c,.cpp,.java">
+                <i class="fas fa-cloud-upload-alt text-3xl text-muted mb-2"></i>
+                <p class="text-muted text-sm">Click to upload or drag and drop</p>
+                <p class="text-muted text-xs mt-1">PDF, DOCX, ZIP, PY, C, CPP, JAVA (Max 25MB)</p>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary w-full py-3">Upload Resource</button>
+          </form>`;
+        }
+
+        // ─── DISCOVER ──────────────────────────────────────────────
+        function renderDiscover() {
+            const f = state.filters;
+            let filtered = students.filter(s => s.id !== currentUser.id);
+            if (f.dept !== 'all') filtered = filtered.filter(s => s.department === f.dept);
+            if (f.year !== 'all') filtered = filtered.filter(s => s.year === f.year);
+
+            return `
+          <div class="max-w-6xl mx-auto">
+            <div class="mb-6"><h1 class="font-cinzel font-bold text-2xl text-fg">Discover Students</h1><p class="text-muted text-sm">Find and connect with peers across campus</p></div>
+            <div class="card p-4 mb-6">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="relative"><i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-muted text-xs"></i><input class="input-field text-sm pl-8" placeholder="Search by name or skill..." oninput="const q=this.value.toLowerCase();document.querySelectorAll('.stu-card').forEach(c=>{c.style.display=c.dataset.info.toLowerCase().includes(q)?'':'none'});"></div>
+                <select class="input-field text-sm" onchange="state.filters.dept=this.value;render();"><option value="all">All Departments</option>${DEPARTMENTS.map(d=>`<option value="${d}" ${f.dept===d?'selected':''}>${d}</option>`).join('')}</select>
+                <select class="input-field text-sm" onchange="state.filters.year=this.value;render();"><option value="all">All Years</option>${YEARS.map(y=>`<option value="${y}" ${f.year===y?'selected':''}>${y}</option>`).join('')}</select>
+                <select class="input-field text-sm"><option value="">All Skills</option>${SKILLS.map(s=>`<option>${s}</option>`).join('')}</select>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${filtered.map(s=>`
+                <div class="card p-5 stu-card" data-info="${s.name} ${s.department} ${s.skills.join(' ')} ${s.interests.join(' ')}">
+                  <div class="flex items-start gap-3 mb-3">
+                    <div class="relative cursor-pointer" onclick="state.profileView=s;navigate('profile')"><img src="${s.avatar}" class="avatar avatar-lg">${s.online?'<div class="online-dot"></div>':''}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="text-fg font-medium cursor-pointer hover:text-accent" onclick="state.profileView=s;navigate('profile')">${s.name}</div>
+                      <div class="text-muted text-xs">${s.department} &bull; ${s.year} &bull; Sec ${s.section}</div>
+                      <div class="flex items-center gap-1 mt-1">${s.online?'<span class="text-green-400 text-xs">Online</span>':'<span class="text-muted text-xs">Offline</span>'}</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-1 mb-2">${s.skills.slice(0,4).map(sk=>`<span class="badge badge-crimson">${sk}</span>`).join('')}${s.skills.length>4?`<span class="badge badge-muted">+${s.skills.length-4}</span>`:''}</div>
+                  <div class="flex flex-wrap gap-1 mb-3">${s.interests.slice(0,3).map(i=>`<span class="text-[10px] px-1.5 py-0.5 rounded" style="background:var(--bg2);color:var(--muted);">${i}</span>`).join('')}</div>
+                  <div class="flex items-center gap-2 text-xs text-muted mb-3">
+                    <span><i class="fas fa-folder mr-1"></i>${s.resourcesUploaded}</span>
+                    <span><i class="fas fa-comment mr-1"></i>${s.questionsAnswered}</span>
+                    <span><i class="fas fa-trophy mr-1"></i>${s.projects}</span>
+                  </div>
+                  <div class="flex gap-2">
+                    <button class="btn-primary text-xs py-1.5 flex-1" onclick="toast('Connection request sent to ${s.name}!')"><i class="fas fa-user-plus mr-1"></i>Connect</button>
+                    <button class="btn-secondary text-xs py-1.5" onclick="state.chatWith=s;navigate('messages')"><i class="fas fa-envelope"></i></button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+        }
+
+        // ─── STUDY PARTNERS ────────────────────────────────────────
+        function renderStudyPartners() {
+            const results = state.studyPartnerResults;
+            return `
+          <div class="max-w-5xl mx-auto">
+            <div class="mb-6"><h1 class="font-cinzel font-bold text-2xl text-fg">Find Your Study Partner</h1><p class="text-muted text-sm">Specify your preferences and we'll find compatible partners</p></div>
+            <div class="grid lg:grid-cols-5 gap-6">
+              <div class="lg:col-span-2">
+                <div class="card p-5 sticky top-4">
+                  <h3 class="font-semibold text-fg mb-4">Your Preferences</h3>
+                  <div class="space-y-4">
+                    <div><label class="block text-sm font-medium text-fg mb-1.5">Subject</label><select class="input-field text-sm" onchange="state.studyPartnerPrefs.subject=this.value"><option value="">Any Subject</option>${SUBJECTS.map(s=>`<option ${state.studyPartnerPrefs.subject===s?'selected':''}>${s}</option>`).join('')}</select></div>
+                    <div><label class="block text-sm font-medium text-fg mb-1.5">Study Method</label><select class="input-field text-sm" onchange="state.studyPartnerPrefs.method=this.value"><option ${state.studyPartnerPrefs.method==='Any'?'selected':''}>Any</option><option ${state.studyPartnerPrefs.method==='Practice Problems'?'selected':''}>Practice Problems</option><option ${state.studyPartnerPrefs.method==='Discussion'?'selected':''}>Discussion</option><option ${state.studyPartnerPrefs.method=='Note Sharing'?'selected':''}>Note Sharing</option><option ${state.studyPartnerPrefs.method=='Teaching'?'selected':''}>Teaching Each Other</option></select></div>
+                    <div><label class="block text-sm font-medium text-fg mb-1.5">Mode</label><select class="input-field text-sm" onchange="state.studyPartnerPrefs.mode=this.value"><option ${state.studyPartnerPrefs.mode==='Any'?'selected':''}>Any</option><option ${state.studyPartnerPrefs.mode==='Online'?'selected':''}>Online</option><option ${state.studyPartnerPrefs.mode==='Offline'?'selected':''}>Offline</option></select></div>
+                    <div><label class="block text-sm font-medium text-fg mb-1.5">Preferred Days</label>
+                      <div class="flex flex-wrap gap-2">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<button class="tab-btn text-xs ${state.studyPartnerPrefs.days.includes(d)?'active':''}" onclick="const i=state.studyPartnerPrefs.days.indexOf('${d}');if(i>-1)state.studyPartnerPrefs.days.splice(i,1);else state.studyPartnerPrefs.days.push('${d}');render();">${d}</button>`).join('')}</div>
+                    </div>
+                    <div><label class="block text-sm font-medium text-fg mb-1.5">Study Goal</label><input class="input-field text-sm" placeholder="e.g. Exam preparation, concept clarity..." onchange="state.studyPartnerPrefs.goal=this.value"></div>
+                    <button class="btn-primary w-full py-2.5" onclick="findStudyPartners()"><i class="fas fa-search mr-2"></i>Find Partners</button>
+                  </div>
+                </div>
+              </div>
+              <div class="lg:col-span-3">
+                ${results?`
+                  <div class="mb-4"><h3 class="text-fg font-semibold">${results.length} partners found</h3></div>
+                  <div class="space-y-3">
+                    ${results.map(s=>`
+                      <div class="card p-4">
+                        <div class="flex items-center gap-3 mb-3">
+                          <div class="relative cursor-pointer" onclick="state.profileView=s;navigate('profile')"><img src="${s.avatar}" class="avatar avatar-lg">${s.online?'<div class="online-dot"></div>':''}</div>
+                          <div class="flex-1">
+                            <div class="flex items-center gap-2"><span class="text-fg font-medium cursor-pointer hover:text-accent" onclick="state.profileView=s;navigate('profile')">${s.name}</span><span class="text-muted text-xs">${s.department} &bull; ${s.year}</span></div>
+                            <div class="flex flex-wrap gap-1 mt-1">${s.skills.slice(0,3).map(sk=>`<span class="badge badge-crimson">${sk}</span>`).join('')}</div>
+                          </div>
+                          <div class="text-center">
+                            <div class="text-2xl font-bold font-cinzel ${s.matchScore>=80?'text-green-400':s.matchScore>=60?'text-gold':'text-accent'}">${s.matchScore}%</div>
+                            <div class="text-muted text-[10px]">Match</div>
+                          </div>
+                        </div>
+                        <div class="flex gap-2">
+                          <button class="btn-primary text-xs py-1.5 flex-1" onclick="toast('Study partner request sent to ${s.name}!')"><i class="fas fa-handshake mr-1"></i>Send Request</button>
+                          <button class="btn-secondary text-xs py-1.5" onclick="state.chatWith=s;navigate('messages')"><i class="fas fa-envelope mr-1"></i>Message</button>
+                          <button class="btn-ghost text-xs" onclick="toast('Profile saved!','info')"><i class="fas fa-bookmark"></i></button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `:`
+                  <div class="text-center py-16">
+                    <div class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center" style="background:rgba(196,30,58,.1);"><i class="fas fa-handshake text-3xl text-accent"></i></div>
+                    <h3 class="text-fg font-semibold text-lg mb-2">Find Your Perfect Study Partner</h3>
+                    <p class="text-muted text-sm max-w-sm mx-auto">Fill in your preferences on the left and click "Find Partners" to see compatible students with match percentages.</p>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>`;
+        }
+
+        // ─── TEAMUP ────────────────────────────────────────────────
+        function renderTeamUp() {
+            const tab = state.activeTab.teamup || 'find';
+            return `
+          <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div><h1 class="font-cinzel font-bold text-2xl text-fg">TeamUp</h1><p class="text-muted text-sm">Find teams or create your own for events and projects</p></div>
+            </div>
+            <div class="flex gap-2 mb-6">
+              ${['find','create','events'].map(t=>`<button class="tab-btn ${tab===t?'active':''}" onclick="state.activeTab.teamup='${t}';render();">${t==='find'?'Find Teams':t==='create'?'Create Team':'Events'}</button>`).join('')}
+            </div>
+
+            ${tab==='find'?`
+              <div class="space-y-4">
+                ${teams.map(t=>`
+                  <div class="card p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-4">
+                      <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-1 flex-wrap">
+                          <h3 class="text-fg font-semibold">${t.title}</h3>
+                          <span class="badge ${t.status==='Recruiting'?'badge-green':'badge-muted'}">${t.status}</span>
+                        </div>
+                        <p class="text-muted text-sm mb-3">${t.desc}</p>
+                        <div class="flex flex-wrap gap-4 text-xs text-muted mb-3">
+                          <span><i class="fas fa-calendar mr-1"></i>${t.event}</span>
+                          <span><i class="fas fa-clock mr-1"></i>Deadline: ${t.deadline}</span>
+                          <span><i class="fas fa-user mr-1"></i>By ${t.leader.name}</span>
+                        </div>
+                        <div class="flex items-center gap-3 mb-3">
+                          <div class="flex -space-x-2">${t.members.map(m=>`<img src="${m.avatar}" class="w-7 h-7 rounded-full border-2" style="border-color:var(--card);" title="${m.name}">`).join('')}</div>
+                          <span class="text-muted text-xs">${t.members.length} members${t.needed>0?` &bull; ${t.needed} more needed`:''}</span>
+                        </div>
+                        ${t.neededSkills.length?`<div class="flex flex-wrap gap-1.5">${t.neededSkills.map(s=>`<span class="badge badge-crimson"><i class="fas fa-search mr-1"></i>${s}</span>`).join('')}</div>`:''}
+                      </div>
+                      ${t.needed>0?`<button class="btn-primary text-sm whitespace-nowrap self-start" onclick="toast('Application sent to ${t.leader.name}!')"><i class="fas fa-paper-plane mr-1"></i>Apply</button>`:`<button class="btn-secondary text-sm whitespace-nowrap self-start" disabled>Team Full</button>`}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `:tab==='create'?`
+              <div class="card p-6 max-w-2xl">
+                <h3 class="font-semibold text-fg text-lg mb-4">Create a Team</h3>
+                <form onsubmit="event.preventDefault();toast('Team created successfully!');state.activeTab.teamup='find';render();">
+                  <div class="space-y-4">
+                    <div><label class="block text-sm font-medium text-fg mb-1.5">Team Title</label><input class="input-field" placeholder="e.g. HackIndia 2024 Team Alpha" required></div>
+                    <div><label class="block text-sm font-medium text-fg mb-1.5">Event / Competition</label><input class="input-field" placeholder="e.g. HackIndia 2024" required></div>
+                    <div><label class="block text-sm font-medium text-fg mb-1.5">Description</label><textarea class="input-field" rows="3" placeholder="What are you building?" required></textarea></div>
+                    <div class="grid grid-cols-2 gap-4">
+                      <div><label class="block text-sm font-medium text-fg mb-1.5">Members Needed</label><input type="number" class="input-field" min="1" max="10" required></div>
+                      <div><label class="block text-sm font-medium text-fg mb-1.5">Deadline</label><input type="date" class="input-field" required></div>
+                    </div>
+                    <div><label class="block text-sm font-medium text-fg mb-1.5">Required Skills</label><input class="input-field" placeholder="e.g. React, Node.js, UI/UX (comma separated)"></div>
+                    <button type="submit" class="btn-primary w-full py-3">Create Team</button>
+                  </div>
+                </form>
+              </div>
+            `:`
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${events.map(e=>{
+                  const d = new Date(e.date);
+                  return `
+                  <div class="card p-5">
+                    <div class="flex items-center gap-2 mb-3"><span class="badge badge-crimson">${e.type}</span></div>
+                    <h3 class="text-fg font-semibold mb-2">${e.title}</h3>
+                    <p class="text-muted text-sm mb-3">${e.desc}</p>
+                    <div class="space-y-2 text-xs text-muted mb-4">
+                      <div><i class="fas fa-calendar mr-2 text-accent"></i>${d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div>
+                      <div><i class="fas fa-location-dot mr-2 text-accent"></i>${e.location}</div>
+                      <div class="flex items-center justify-between"><span><i class="fas fa-users mr-2 text-accent"></i>${e.participants}/${e.maxParticipants}</span></div>
+                      <div class="progress-bar"><div class="progress-fill" style="width:${(e.participants/e.maxParticipants*100).toFixed(0)}%;background:var(--accent);"></div></div>
+                    </div>
+                    <button class="btn-primary w-full text-sm" onclick="toast('Registered for ${e.title}!')">Register</button>
+                  </div>`;
+                }).join('')}
+              </div>
+            `}
+          </div>`;
+        }
+
+        // ─── DISCUSSIONS ───────────────────────────────────────────
+        function renderDiscussions() {
+            if (state.discussionView) return renderDiscussionDetail();
+            const tab = state.activeTab.discussions || 'all';
+            const sort = state.activeTab.discSort || 'latest';
+            let filtered = [...discussions];
+            if (tab !== 'all') filtered = filtered.filter(d => d.category === tab);
+            if (sort === 'trending') filtered.sort((a, b) => (b.upvotes - b.downvotes) - (a.upvotes - a.downvotes));
+            else if (sort === 'unanswered') filtered = filtered.filter(d => !d.answered);
+            else if (sort === 'upvoted') filtered.sort((a, b) => b.upvotes - a.upvotes);
+
+            return `
+          <div class="max-w-4xl mx-auto">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div><h1 class="font-cinzel font-bold text-2xl text-fg">Discussions</h1><p class="text-muted text-sm">Ask questions, share knowledge, help peers</p></div>
+              <button class="btn-primary" onclick="openModal(renderAskModal())"><i class="fas fa-pen mr-2"></i>Ask Question</button>
+            </div>
+            <div class="flex flex-wrap gap-2 mb-4">
+              ${['all',...DISCUSSION_CATS].map(c=>`<button class="tab-btn ${tab===c?'active':''}" onclick="state.activeTab.discussions='${c}';render();">${c==='all'?'All':c}</button>`).join('')}
+            </div>
+            <div class="flex items-center gap-2 mb-4">
+              <span class="text-muted text-xs">Sort:</span>
+              ${[{k:'latest',l:'Latest'},{k:'trending',l:'Trending'},{k:'upvoted',l:'Most Upvoted'},{k:'unanswered',l:'Unanswered'}].map(s=>`<button class="tab-btn text-xs ${sort===s.k?'active':''}" onclick="state.activeTab.discSort='${s.k}';render();">${s.l}</button>`).join('')}
+            </div>
+            <div class="space-y-3">
+              ${filtered.map(d=>`
+                <div class="card p-5 cursor-pointer" onclick="state.discussionView=d;navigate('discussions')">
+                  <div class="flex gap-4">
+                    <div class="flex flex-col items-center gap-1 min-w-[40px]">
+                      <button class="vote-btn" onclick="event.stopPropagation();d.upvotes++;render();"><i class="fas fa-chevron-up"></i></button>
+                      <span class="text-fg font-bold text-sm">${d.upvotes-d.downvotes}</span>
+                      <button class="vote-btn" onclick="event.stopPropagation();d.downvotes++;render();"><i class="fas fa-chevron-down"></i></button>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-2 mb-1 flex-wrap">
+                        <span class="badge badge-crimson">${d.category}</span>
+                        ${d.answered?'<span class="badge badge-green"><i class="fas fa-check mr-1"></i>Answered</span>':''}
+                        ${d.tags.map(t=>`<span class="text-[10px] px-1.5 py-0.5 rounded" style="background:var(--bg2);color:var(--muted);">${t}</span>`).join('')}
+                      </div>
+                      <h3 class="text-fg font-medium mb-1">${d.title}</h3>
+                      <p class="text-muted text-sm line-clamp-2 mb-2">${d.content}</p>
+                      <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2"><img src="${d.author.avatar}" class="avatar avatar-sm"><span class="text-muted text-xs">${d.author.name}</span></div>
+                        <span class="text-muted text-xs">${d.date}</span>
+                        <span class="text-muted text-xs"><i class="fas fa-comment mr-1"></i>${d.comments}</span>
+                        <span class="text-muted text-xs"><i class="fas fa-eye mr-1"></i>${d.views}</span>
+                        <button class="ml-auto btn-ghost text-xs ${d.bookmarked?'text-gold':''}" onclick="event.stopPropagation();d.bookmarked=!d.bookmarked;toast(d.bookmarked?'Saved!':'Removed','info');render();"><i class="fas fa-bookmark"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+        }
+
+        function renderDiscussionDetail() {
+            const d = state.discussionView;
+            if (!d) return '';
+            const fakeComments = [
+                { author: students[2],
+                    text: "Great question! I faced the same issue. What worked for me was breaking down the problem into smaller parts and solving each one individually.",
+                    time: "2 hours ago", upvotes: 12 },
+                { author: students[5],
+                    text: "I'd recommend checking out the lecture notes from Unit 3. The professor explained this concept really well with examples.",
+                    time: "1 hour ago", upvotes: 8 },
+                { author: students[8],
+                    text: "Here's a step-by-step approach: 1) Understand the basics 2) Practice with simple examples 3) Gradually increase complexity 4) Solve previous year questions on this topic.",
+                    time: "45 min ago", upvotes: 15 }
+            ];
+            return `
+          <div class="max-w-4xl mx-auto">
+            <button class="btn-ghost text-sm mb-4" onclick="state.discussionView=null;navigate('discussions')"><i class="fas fa-arrow-left mr-2"></i>Back to Discussions</button>
+            <div class="card p-6 mb-6">
+              <div class="flex items-center gap-2 mb-3 flex-wrap">
+                <span class="badge badge-crimson">${d.category}</span>
+                ${d.answered?'<span class="badge badge-green"><i class="fas fa-check mr-1"></i>Answered</span>':''}
+                ${d.tags.map(t=>`<span class="text-[10px] px-1.5 py-0.5 rounded" style="background:var(--bg2);color:var(--muted);">${t}</span>`).join('')}
+              </div>
+              <h1 class="font-cinzel font-bold text-xl text-fg mb-3">${d.title}</h1>
+              <p class="text-fg mb-4 leading-relaxed">${d.content}</p>
+              <div class="flex items-center gap-4 pt-4" style="border-top:1px solid var(--border);">
+                <div class="flex items-center gap-2"><img src="${d.author.avatar}" class="avatar avatar-md"><div><div class="text-fg text-sm font-medium">${d.author.name}</div><div class="text-muted text-xs">${d.author.department} &bull; ${d.date}</div></div></div>
+                <div class="ml-auto flex items-center gap-4 text-sm text-muted">
+                  <span><i class="fas fa-arrow-up mr-1"></i>${d.upvotes}</span>
+                  <span><i class="fas fa-comment mr-1"></i>${d.comments}</span>
+                  <span><i class="fas fa-eye mr-1"></i>${d.views}</span>
+                </div>
+              </div>
+            </div>
+            <h3 class="text-fg font-semibold mb-4">${fakeComments.length} Answers</h3>
+            <div class="space-y-4 mb-6">
+              ${fakeComments.map((c,i)=>`
+                <div class="card p-5">
+                  <div class="flex gap-3">
+                    <img src="${c.author.avatar}" class="avatar avatar-md mt-0.5">
+                    <div class="flex-1">
+                      <div class="flex items-center gap-2 mb-2"><span class="text-fg text-sm font-medium">${c.author.name}</span>${i===0?'<span class="badge badge-green text-[10px]">Best Answer</span>':''}<span class="text-muted text-xs ml-auto">${c.time}</span></div>
+                      <p class="text-fg text-sm leading-relaxed mb-2">${c.text}</p>
+                      <div class="flex items-center gap-3 text-xs text-muted"><button class="vote-btn" onclick="this.classList.toggle('voted')"><i class="fas fa-arrow-up mr-1"></i>${c.upvotes}</button><button class="vote-btn"><i class="fas fa-reply mr-1"></i>Reply</button></div>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="card p-5">
+              <h4 class="text-fg font-medium mb-3">Your Answer</h4>
+              <textarea class="input-field mb-3" rows="4" placeholder="Write your answer... Be detailed and helpful."></textarea>
+              <div class="flex justify-end"><button class="btn-primary" onclick="toast('Answer posted!');state.discussionView=null;navigate('discussions');">Post Answer</button></div>
+            </div>
+          </div>`;
+        }
+
+        function renderAskModal() {
+            return `
+          <div class="flex items-center justify-between mb-6"><h2 class="font-cinzel font-bold text-xl text-fg">Ask a Question</h2><button class="btn-ghost" onclick="closeModal()"><i class="fas fa-xmark text-lg"></i></button></div>
+          <form onsubmit="event.preventDefault();toast('Question posted!');closeModal();">
+            <div class="mb-4"><label class="block text-sm font-medium text-fg mb-1.5">Title</label><input class="input-field" placeholder="e.g. How to solve pointer arithmetic problems?" required></div>
+            <div class="mb-4"><label class="block text-sm font-medium text-fg mb-1.5">Category</label><select class="input-field" required><option value="">Select category</option>${DISCUSSION_CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+            <div class="mb-4"><label class="block text-sm font-medium text-fg mb-1.5">Description</label><textarea class="input-field" rows="5" placeholder="Provide details, what you've tried, and what you're stuck on..." required></textarea></div>
+            <div class="mb-6"><label class="block text-sm font-medium text-fg mb-1.5">Tags</label><input class="input-field" placeholder="e.g. C, pointers, DSA (comma separated)"></div>
+            <button type="submit" class="btn-primary w-full py-3">Post Question</button>
+          </form>`;
+        }
+
+        function renderPostModal() {
+            return `
+          <div class="flex items-center justify-between mb-6"><h2 class="font-cinzel font-bold text-xl text-fg">Create Post</h2><button class="btn-ghost" onclick="closeModal()"><i class="fas fa-xmark text-lg"></i></button></div>
+          <form onsubmit="event.preventDefault();toast('Post created!');closeModal();">
+            <div class="mb-4"><label class="block text-sm font-medium text-fg mb-1.5">What's on your mind?</label><textarea class="input-field" rows="4" placeholder="Share an update, thought, or resource..." required></textarea></div>
+            <div class="mb-4"><label class="block text-sm font-medium text-fg mb-1.5">Community (optional)</label><select class="input-field"><option value="">General Feed</option>${communities.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+            <div class="mb-6"><label class="block text-sm font-medium text-fg mb-1.5">Tags</label><input class="input-field" placeholder="Add tags..."></div>
+            <button type="submit" class="btn-primary w-full py-3">Post</button>
+          </form>`;
+        }
+
+        // ─── COMMUNITIES ───────────────────────────────────────────
+        function renderCommunities() {
+            if (state.communityView) return renderCommunityDetail();
+            const tab = state.activeTab.communities || 'all';
+            let filtered = [...communities];
+            if (tab !== 'all') filtered = filtered.filter(c => c.category === tab);
+
+            return `
+          <div class="max-w-6xl mx-auto">
+            <div class="mb-6"><h1 class="font-cinzel font-bold text-2xl text-fg">Communities</h1><p class="text-muted text-sm">Join communities based on your department, interests, and clubs</p></div>
+            <div class="flex flex-wrap gap-2 mb-6">
+              ${['all','Department','Technical','Events','Year','Club','Placements'].map(c=>`<button class="tab-btn ${tab===c?'active':''}" onclick="state.activeTab.communities='${c}';render();">${c}</button>`).join('')}
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${filtered.map(c=>{
+                const joined = currentUser.joinedCommunities.includes(c.name);
+                return `
+                <div class="card p-5 cursor-pointer" onclick="state.communityView=c;navigate('communities')">
+                  <div class="flex items-center gap-3 mb-3">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(196,30,58,.12);"><i class="fas ${c.icon} text-accent text-lg"></i></div>
+                    <div class="flex-1 min-w-0"><h3 class="text-fg font-semibold truncate">${c.name}</h3><div class="text-muted text-xs">${c.members} members &bull; ${c.posts} posts</div></div>
+                  </div>
+                  <p class="text-muted text-sm mb-4 line-clamp-2">${c.desc}</p>
+                  <div class="flex items-center justify-between">
+                    <span class="badge badge-muted">${c.category}</span>
+                    <button class="${joined?'btn-secondary':'btn-primary'} text-xs py-1.5 px-3" onclick="event.stopPropagation();${joined?`currentUser.joinedCommunities=currentUser.joinedCommunities.filter(x=>x!=='${c.name}');toast('Left ${c.name}','info')`:`currentUser.joinedCommunities.push('${c.name}');toast('Joined ${c.name}!')`};render();">
+                      ${joined?'<i class="fas fa-check mr-1"></i>Joined':'Join'}
+                    </button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }
+
+        function renderCommunityDetail() {
+            const c = state.communityView;
+            if (!c) return '';
+            const joined = currentUser.joinedCommunities.includes(c.name);
+            const commDiscussions = discussions.slice(0, 3);
+            return `
+          <div class="max-w-4xl mx-auto">
+            <button class="btn-ghost text-sm mb-4" onclick="state.communityView=null;navigate('communities')"><i class="fas fa-arrow-left mr-2"></i>Back to Communities</button>
+            <div class="card p-6 mb-6">
+              <div class="flex items-start gap-4">
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0" style="background:rgba(196,30,58,.12);"><i class="fas ${c.icon} text-accent text-2xl"></i></div>
+                <div class="flex-1">
+                  <h1 class="font-cinzel font-bold text-xl text-fg mb-1">${c.name}</h1>
+                  <p class="text-muted text-sm mb-3">${c.desc}</p>
+                  <div class="flex items-center gap-4 text-sm text-muted">
+                    <span><i class="fas fa-users mr-1"></i>${c.members} members</span>
+                    <span><i class="fas fa-file-alt mr-1"></i>${c.posts} posts</span>
+                    <span class="badge badge-muted">${c.category}</span>
+                  </div>
+                </div>
+                <button class="${joined?'btn-secondary':'btn-primary'} whitespace-nowrap" onclick="${joined?`currentUser.joinedCommunities=currentUser.joinedCommunities.filter(x=>x!=='${c.name}');toast('Left community','info')`:`currentUser.joinedCommunities.push('${c.name}');toast('Joined community!')`};render();">
+                  ${joined?'Leave':'Join Community'}
+                </button>
+              </div>
+            </div>
+            <div class="flex gap-2 mb-4">
+              ${['feed','members','resources'].map(t=>`<button class="tab-btn ${(state.activeTab.commDetail||'feed')===t?'active':''}" onclick="state.activeTab.commDetail='${t}';render();">${t.charAt(0).toUpperCase()+t.slice(1)}</button>`).join('')}
+            </div>
+            ${(state.activeTab.commDetail||'feed')==='feed'?`
+              <div class="space-y-3">
+                ${commDiscussions.map(d=>`
+                  <div class="card p-4 cursor-pointer" onclick="state.discussionView=d;navigate('discussions')">
+                    <div class="flex items-center gap-2 mb-1"><img src="${d.author.avatar}" class="avatar avatar-sm"><span class="text-fg text-sm font-medium">${d.author.name}</span><span class="text-muted text-xs">${d.date}</span></div>
+                    <h3 class="text-fg font-medium mb-1">${d.title}</h3>
+                    <div class="flex items-center gap-3 text-xs text-muted"><span><i class="fas fa-arrow-up mr-1"></i>${d.upvotes}</span><span><i class="fas fa-comment mr-1"></i>${d.comments}</span></div>
+                  </div>
+                `).join('')}
+              </div>
+            `:(state.activeTab.commDetail||'feed')==='members'?`
+              <div class="grid sm:grid-cols-2 gap-3">
+                ${students.slice(0,8).map(s=>`
+                  <div class="card p-4 flex items-center gap-3">
+                    <div class="relative"><img src="${s.avatar}" class="avatar avatar-md">${s.online?'<div class="online-dot"></div>':''}</div>
+                    <div class="flex-1 min-w-0"><div class="text-fg text-sm font-medium truncate">${s.name}</div><div class="text-muted text-xs">${s.department} &bull; ${s.year}</div></div>
+                    <button class="btn-ghost text-xs" onclick="toast('Viewing ${s.name}\\'s profile','info')"><i class="fas fa-ellipsis-vertical"></i></button>
+                  </div>
+                `).join('')}
+              </div>
+            `:`
+              <div class="grid sm:grid-cols-2 gap-3">
+                ${resources.slice(0,4).map(r=>`
+                  <div class="card p-4 cursor-pointer" onclick="openModal(renderResourceDetail(${r.id}))">
+                    <div class="flex gap-2 mb-2"><span class="badge badge-gold">${r.fileType}</span><span class="badge badge-muted">${r.type}</span></div>
+                    <h3 class="text-fg text-sm font-medium mb-1 line-clamp-1">${r.title}</h3>
+                    <div class="text-muted text-xs">${r.downloads} downloads &bull; <i class="fas fa-star text-gold mr-1"></i>${r.rating}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>`;
+        }
+
+        // ─── MESSAGES ──────────────────────────────────────────────
+        function renderMessages() {
+            const chatId = state.chatWith ? state.chatWith.id : null;
+            const chatStudent = state.chatWith;
+            const convStudents = students.slice(1, 8);
+
+            return `
+          <div class="max-w-5xl mx-auto">
+            <h1 class="font-cinzel font-bold text-2xl text-fg mb-6">Messages</h1>
+            <div class="grid md:grid-cols-3 gap-0 card overflow-hidden" style="min-height:70vh;">
+              <div class="md:border-r" style="border-color:var(--border);max-height:70vh;overflow-y:auto;">
+                <div class="p-3" style="border-bottom:1px solid var(--border);"><input class="search-global text-xs" placeholder="Search conversations..."></div>
+                <div>
+                  ${convStudents.map(s=>{
+                    const msgs = state.messages[s.id]||[];
+                    const last = msgs[msgs.length-1];
+                    return `
+                    <div class="flex items-center gap-3 p-3 cursor-pointer transition ${chatId===s.id?'bg-card2':'hover:bg-card2'}" onclick="state.chatWith=students.find(x=>x.id===${s.id});render();">
+                      <div class="relative flex-shrink-0"><img src="${s.avatar}" class="avatar avatar-md">${s.online?'<div class="online-dot"></div>':''}</div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between"><span class="text-fg text-sm font-medium truncate">${s.name}</span>${last?`<span class="text-muted text-[10px]">${last.time}</span>`:''}</div>
+                        ${last?`<div class="text-muted text-xs truncate">${last.from==='me'?'You: ':''}${last.text}</div>`:'<div class="text-muted text-xs">Start a conversation</div>'}
+                      </div>
+                    </div>`;
+                  }).join('')}
+                </div>
+              </div>
+              <div class="md:col-span-2 flex flex-col" style="max-height:70vh;">
+                ${chatStudent?`
+                  <div class="flex items-center gap-3 p-4" style="border-bottom:1px solid var(--border);">
+                    <button class="btn-ghost md:hidden" onclick="state.chatWith=null;render();"><i class="fas fa-arrow-left"></i></button>
+                    <div class="relative"><img src="${chatStudent.avatar}" class="avatar avatar-md">${chatStudent.online?'<div class="online-dot"></div>':''}</div>
+                    <div><div class="text-fg text-sm font-medium">${chatStudent.name}</div><div class="text-xs ${chatStudent.online?'text-green-400':'text-muted'}">${chatStudent.online?'Online':'Offline'}</div></div>
+                    <div class="ml-auto flex gap-2">
+                      <button class="btn-ghost text-sm" onclick="state.profileView=state.chatWith;navigate('profile')"><i class="fas fa-user"></i></button>
+                      <button class="btn-ghost text-sm text-red-400" onclick="toast('Conversation reported','error')"><i class="fas fa-flag"></i></button>
+                    </div>
+                  </div>
+                  <div class="flex-1 overflow-y-auto p-4 space-y-3" id="chatMessages">
+                    ${(state.messages[chatStudent.id]||[]).map(m=>`
+                      <div class="flex ${m.from==='me'?'justify-end':'justify-start'}">
+                        <div class="max-w-[75%] px-4 py-2.5 rounded-2xl text-sm ${m.from==='me'?'text-white rounded-br-md':'rounded-bl-md'}" style="${m.from==='me'?'background:var(--accent);':'background:var(--bg2);color:var(--fg);'}">
+                          <p>${m.text}</p>
+                          <p class="text-[10px] mt-1 ${m.from==='me'?'text-white/60':'text-muted'}">${m.time}</p>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <div class="p-4" style="border-top:1px solid var(--border);">
+                    <form class="flex gap-2" onsubmit="event.preventDefault();const inp=this.querySelector('input');if(!inp.value.trim())return;const now=new Date();const t=now.getHours()+':'+String(now.getMinutes()).padStart(2,'0');if(!state.messages[${chatStudent.id}])state.messages[${chatStudent.id}]=[];state.messages[${chatStudent.id}].push({from:'me',text:inp.value,time:t});inp.value='';render();setTimeout(()=>{const el=document.getElementById('chatMessages');if(el)el.scrollTop=el.scrollHeight;},50);">
+                      <input class="input-field flex-1" placeholder="Type a message..." autocomplete="off">
+                      <button type="submit" class="btn-primary px-4"><i class="fas fa-paper-plane"></i></button>
+                    </form>
+                  </div>
+                `:`
+                  <div class="flex-1 flex items-center justify-center">
+                    <div class="text-center">
+                      <div class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center" style="background:rgba(196,30,58,.1);"><i class="fas fa-comments text-3xl text-accent"></i></div>
+                      <h3 class="text-fg font-semibold mb-1">Select a Conversation</h3>
+                      <p class="text-muted text-sm">Choose a contact to start chatting</p>
+                    </div>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>`;
+        }
+
+        // ─── NOTIFICATIONS ─────────────────────────────────────────
+        function renderNotifications() {
+            return `
+          <div class="max-w-3xl mx-auto">
+            <div class="flex items-center justify-between mb-6">
+              <div><h1 class="font-cinzel font-bold text-2xl text-fg">Notifications</h1><p class="text-muted text-sm">${notifications.filter(n=>!n.read).length} unread</p></div>
+              <button class="btn-secondary text-sm" onclick="notifications.forEach(n=>n.read=true);toast('All marked as read','info');render();">Mark All Read</button>
+            </div>
+            <div class="space-y-2">
+              ${notifications.map(n=>`
+                <div class="card p-4 flex items-start gap-3 ${!n.read?'accent-glow':''}" style="${!n.read?'border-left:3px solid var(--accent);':''}">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:${n.type==='connection'?'rgba(196,30,58,.12)':n.type==='message'?'rgba(138,165,232,.12)':n.type==='team'?'rgba(94,196,138,.12)':'rgba(212,168,83,.12)'};">
+                    <i class="fas ${n.icon} text-sm" style="color:${n.type==='connection'?'var(--accent)':n.type==='message'?'#8aa5e8':n.type==='team'?'#5ec48a':'var(--gold)'};"></i>
+                  </div>
+                  <div class="flex-1">
+                    <p class="text-fg text-sm">${n.text}</p>
+                    <p class="text-muted text-xs mt-1">${n.time}</p>
+                  </div>
+                  ${!n.read?`<div class="w-2 h-2 rounded-full bg-accent mt-2 flex-shrink-0"></div>`:''}
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+        }
+
+        // ─── PROFILE ──────────────────────────────────────────────
+        function renderProfile() {
+            const user = state.profileView || currentUser;
+            const isOwn = user.id === currentUser.id;
+            return `
+          <div class="max-w-4xl mx-auto">
+            <div class="card p-6 mb-6">
+              <div class="flex flex-col sm:flex-row items-start gap-6">
+                <img src="${user.avatar}" class="avatar avatar-xl">
+                <div class="flex-1">
+                  <div class="flex items-center gap-3 flex-wrap">
+                    <h1 class="font-cinzel font-bold text-2xl text-fg">${user.name}</h1>
+                    ${user.verified?'<span class="badge badge-green"><i class="fas fa-check-circle mr-1"></i>Verified</span>':''}
+                    ${!isOwn?'<span class="badge badge-muted">Student</span>':''}
+                  </div>
+                  <p class="text-muted text-sm">${user.department} &bull; ${user.year} &bull; Section ${user.section}</p>
+                  <p class="text-muted text-sm mb-3"><i class="fas fa-envelope mr-1"></i>${user.email}</p>
+                  <p class="text-fg text-sm mb-3">${user.bio}</p>
+                  <div class="flex flex-wrap gap-2 mb-3">
+                    ${user.skills.map(s=>`<span class="badge badge-crimson">${s}</span>`).join('')}
+                  </div>
+                  <div class="flex flex-wrap gap-2 mb-3">
+                    ${user.interests.map(i=>`<span class="text-[10px] px-1.5 py-0.5 rounded" style="background:var(--bg2);color:var(--muted);">${i}</span>`).join('')}
+                  </div>
+                  <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs text-muted">
+                    <div><span class="text-fg font-semibold">${user.projects}</span> Projects</div>
+                    <div><span class="text-fg font-semibold">${user.resourcesUploaded}</span> Resources</div>
+                    <div><span class="text-fg font-semibold">${user.questionsAnswered}</span> Answers</div>
+                    <div><span class="text-fg font-semibold">${user.achievements}</span> Achievements</div>
+                    <div><span class="text-fg font-semibold">${user.eventsParticipated}</span> Events</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            ${!isOwn?`
+              <div class="flex gap-3">
+                <button class="btn-primary" onclick="toast('Connection request sent to ${user.name}!')"><i class="fas fa-user-plus mr-2"></i>Connect</button>
+                <button class="btn-secondary" onclick="state.chatWith=user;navigate('messages')"><i class="fas fa-envelope mr-2"></i>Message</button>
+              </div>
+            `:`
+              <div class="flex gap-3">
+                <button class="btn-secondary" onclick="navigate('settings')"><i class="fas fa-gear mr-2"></i>Edit Profile</button>
+                <button class="btn-secondary" onclick="toast('Profile shared!','info')"><i class="fas fa-share-alt mr-2"></i>Share</button>
+              </div>
+            `}
+          </div>`;
+        }
+
+        // ─── SETTINGS ──────────────────────────────────────────────
+        function renderSettings() {
+            return `
+          <div class="max-w-3xl mx-auto">
+            <h1 class="font-cinzel font-bold text-2xl text-fg mb-6">Settings</h1>
+            <div class="card p-6 mb-6">
+              <h3 class="font-semibold text-fg mb-4">Appearance</h3>
+              <div class="flex items-center justify-between">
+                <span class="text-fg">Theme</span>
+                <button class="btn-secondary text-sm" onclick="toggleTheme()">
+                  <i class="fas ${state.theme==='dark'?'fa-moon':'fa-sun'} mr-2"></i>
+                  ${state.theme==='dark'?'Dark Mode':'Light Mode'}
+                </button>
+              </div>
+            </div>
+            <div class="card p-6 mb-6">
+              <h3 class="font-semibold text-fg mb-4">Account</h3>
+              <div class="space-y-3 text-sm">
+                <div class="flex items-center justify-between"><span class="text-muted">Email</span><span class="text-fg">${currentUser.email}</span></div>
+                <div class="flex items-center justify-between"><span class="text-muted">Department</span><span class="text-fg">${currentUser.department}</span></div>
+                <div class="flex items-center justify-between"><span class="text-muted">Year</span><span class="text-fg">${currentUser.year}</span></div>
+                <button class="btn-secondary text-sm w-full mt-3" onclick="toast('Password change link sent to your email','info')">Change Password</button>
+              </div>
+            </div>
+            <div class="card p-6">
+              <h3 class="font-semibold text-fg mb-4">Notifications</h3>
+              <div class="space-y-2">
+                <label class="flex items-center justify-between cursor-pointer"><span class="text-fg text-sm">Email Notifications</span><input type="checkbox" checked class="accent-crimson-500"></label>
+                <label class="flex items-center justify-between cursor-pointer"><span class="text-fg text-sm">Resource Updates</span><input type="checkbox" checked class="accent-crimson-500"></label>
+                <label class="flex items-center justify-between cursor-pointer"><span class="text-fg text-sm">Team Invites</span><input type="checkbox" checked class="accent-crimson-500"></label>
+              </div>
+            </div>
+          </div>`;
+        }
+
+        // ─── ADMIN PANEL ───────────────────────────────────────────
+        function renderAdmin() {
+            const tab = state.adminTab || 'overview';
+            return `
+          <div class="max-w-6xl mx-auto">
+            <h1 class="font-cinzel font-bold text-2xl text-fg mb-6">Admin Panel</h1>
+            <div class="flex gap-2 mb-6">
+              ${['overview','users','resources','reports'].map(t=>`<button class="tab-btn ${tab===t?'active':''}" onclick="state.adminTab='${t}';render();">${t.charAt(0).toUpperCase()+t.slice(1)}</button>`).join('')}
+            </div>
+            ${tab==='overview'?`
+              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                ${[
+                  {label:'Total Students',val:students.length,icon:'fa-users',color:'var(--accent)'},
+                  {label:'Resources',val:resources.length,icon:'fa-file-alt',color:'var(--gold)'},
+                  {label:'Discussions',val:discussions.length,icon:'fa-comments',color:'#5ec48a'},
+                  {label:'Communities',val:communities.length,icon:'fa-building-columns',color:'#8aa5e8'}
+                ].map(s=>`
+                  <div class="card p-5 text-center">
+                    <i class="fas ${s.icon} text-xl mb-2" style="color:${s.color};"></i>
+                    <div class="text-fg text-2xl font-bold">${s.val}</div>
+                    <div class="text-muted text-xs">${s.label}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="card p-6">
+                <h3 class="font-semibold text-fg mb-3">System Status</h3>
+                <div class="space-y-2 text-sm">
+                  <div class="flex items-center justify-between"><span class="text-muted">API Provider</span><span class="text-fg font-mono">${CHATBOT_PROVIDER}</span></div>
+                  <div class="flex items-center justify-between"><span class="text-muted">API Key Status</span><span class="text-fg">${isKeyValid(API_KEYS[CHATBOT_PROVIDER]?.key) ? '✅ Valid' : '⚠️ Mock mode'}</span></div>
+                  <div class="flex items-center justify-between"><span class="text-muted">Theme</span><span class="text-fg">${state.theme}</span></div>
+                  <div class="flex items-center justify-between"><span class="text-muted">Students Online</span><span class="text-fg">${students.filter(s=>s.online).length}</span></div>
+                </div>
+              </div>
+            `:tab==='users'?`
+              <div class="card overflow-hidden">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm">
+                    <thead style="background:var(--bg2);border-bottom:1px solid var(--border);">
+                      <tr><th class="text-left p-3 text-muted font-medium">Name</th><th class="text-left p-3 text-muted font-medium">Department</th><th class="text-left p-3 text-muted font-medium">Year</th><th class="text-left p-3 text-muted font-medium">Status</th></tr>
+                    </thead>
+                    <tbody>
+                      ${students.slice(0,12).map(s=>`
+                        <tr style="border-bottom:1px solid var(--border);">
+                          <td class="p-3 flex items-center gap-2"><img src="${s.avatar}" class="avatar avatar-sm"><span class="text-fg">${s.name}</span></td>
+                          <td class="p-3 text-muted">${s.department}</td>
+                          <td class="p-3 text-muted">${s.year}</td>
+                          <td class="p-3"><span class="${s.online?'text-green-400':'text-muted'} text-xs">${s.online?'Online':'Offline'}</span></td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `:tab==='resources'?`
+              <div class="card p-6">
+                <div class="space-y-3">
+                  ${resources.slice(0,6).map(r=>`
+                    <div class="flex items-center justify-between p-2 rounded-lg hover:bg-card2">
+                      <div><span class="text-fg text-sm">${r.title.substring(0,40)}</span><div class="text-muted text-xs">${r.department} &bull; ${r.downloads} downloads</div></div>
+                      <span class="badge badge-muted">${r.type}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `:`
+              <div class="card p-6 text-center">
+                <i class="fas fa-flag text-3xl text-muted mb-4"></i>
+                <p class="text-muted">No reports to display. All systems running smoothly.</p>
+              </div>
+            `}
+          </div>`;
+        }
+
+        // ─── INIT ──────────────────────────────────────────────────
+        render();
+        console.log('🚀 CampusConnect loaded – open access enabled');
+        console.log(`📡 Provider: ${CHATBOT_PROVIDER}`);
+    </script>
+</body>
+</html>
